@@ -50,8 +50,8 @@
       var col = Math.min(2, Math.floor((x - 656) / 19)), row = Math.min(2, Math.floor((y - 472) / 20));
       return { action: 'pin', arg: row * 3 + col + 1 };
     }
-    if (x >= 912 && x <= 958 && y >= 12 && y <= 52) return { action: '__sound' };
-    if (x >= 966 && x <= 1012 && y >= 12 && y <= 52) return { action: '__pause' };
+    if (x >= 956 && x <= 978 && y >= 594 && y <= 618) return { action: '__sound' };
+    if (x >= 982 && x <= 1004 && y >= 594 && y <= 618) return { action: '__pause' };
     for (var i = spots.length - 1; i >= 0; i--) {
       var h = spots[i];
       if (x < h.x || x > h.x + h.w || y < h.y || y > h.y + h.h) continue;
