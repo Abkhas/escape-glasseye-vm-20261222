@@ -1,9 +1,9 @@
-// main.ts — THE PSALM LOFT packaging entry point.
+// main.ts — THE GLASS-EYE ROOM packaging entry point.
 // SPDX-License-Identifier: MIT
 // Stages game/ and screenshots/ beside this file into the output directory
 // and writes dossier.json with the vendored make.fun library, the same way
 // the gate rebuilds it. No network: every byte was authored in this repo,
-// the way she counts missing letters before the candles die.
+// the way he counts his specimens at dawn.
 // Local check: mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
 import { cpSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
