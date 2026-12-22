@@ -94,9 +94,15 @@
           progress(s, now);
         } else s.log = 'Cold hooks, empty skins. The chalk rule stays with you.';
         break;
-      case 'eyes': // arg = fox|owl|deer — turn a mount to the wall
+      case 'eyes': // arg = fox|owl|deer — turn a mount to the wall. The room
+        // answers at once: its gaze leaves the door and the chalk tally
+        // hidden behind the plaque wakes — watched ink sleeps, turned ink shows.
         s.eyesClosed[arg] = !s.eyesClosed[arg];
-        s.log = s.eyesClosed[arg] ? 'You turn the ' + arg + ' to face the wall.' : 'The ' + arg + ' watches the room again.';
+        if (s.eyesClosed[arg]) {
+          var first = !s.found['chalk_' + arg]; s.found['chalk_' + arg] = true;
+          s.log = 'You turn the ' + arg + ' to the wall. Its gaze leaves the door' +
+            (first ? ' — and chalk wakes behind the plaque: WATCHED INK SLEEPS.' : '.');
+        } else s.log = 'The ' + arg + ' watches the room again. The chalk fades under its gaze.';
         progress(s, now); break;
       case 'door': // final lock: understanding, not trying everything
         if (!has(s, 'doorKey')) { s.log = 'Three bolts, one keyhole, no key. The mounts watch you try the handle.'; break; }
@@ -143,16 +149,21 @@
   // Shot presets for screenshots: real states reached by real actions.
   function preset(n) {
     var s = newGame(); s.startedAt = 0; s.lastProgressAt = 0;
-    var seq = ['bench', 'foxTag', 'heronTag', 'ledger'];                               // cover: mid-search
-    if (n >= 2) seq.push('owlSeam');
+    // cover: MID-PROGRESS, chain proven in the open — seam unpicked, cabinet
+    // open (lock 1), moths counted into the ledger, fox TURNED so its chalk
+    // tally wakes while owl + deer still watch the door. No masked rows.
+    var seq = ['bench', 'foxTag', 'heronTag', 'ledger', 'owlSeam'];
     seq.forEach(function (a) { act(s, a, null, 0); });
-    // shot 2: cabinet OPEN, jars counted — lock 1 state
-    if (n >= 2) { s.dials = CABINET_CODE.slice(); act(s, 'cabinetTry', null, 0); act(s, 'jars', null, 0); }
+    s.dials = CABINET_CODE.slice(); act(s, 'cabinetTry', null, 0); act(s, 'jars', null, 0);
+    act(s, 'eyes', 'fox', 0);
+    s.log = 'Fox turned: chalk wakes behind the plaque. Owl and deer still watch.';
+    // shot 2: keypad half-entered from the counted jars — lock 2 in progress
+    if (n >= 2) { act(s, 'pin', 3, 0); act(s, 'pin', 1, 0); s.log = 'Two keys from the counted moths. A wrong code cracks a jar.'; }
     // shot 3: hatch OPEN, door key taken, every mount TURNED — lock 2 state
     if (n >= 3) {
-      HATCH_CODE.forEach(function (d) { act(s, 'pin', d, 0); });
+      [4, 2].forEach(function (d) { act(s, 'pin', d, 0); }); // first two keys entered in shot 2
       act(s, 'coldStore', null, 0);
-      ['fox', 'owl', 'deer'].forEach(function (k) { act(s, 'eyes', k, 0); });
+      ['owl', 'deer'].forEach(function (k) { act(s, 'eyes', k, 0); }); s.log = 'Every mount turned. Unwatched, the key will turn.';
     }
     // shot 4: dawn escape — lock 3 state
     if (n >= 4) act(s, 'door', null, 0);

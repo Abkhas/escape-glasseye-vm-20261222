@@ -385,7 +385,7 @@
 
   // ---- apprentice with lantern -------------------------------------------
   function apprentice(c, s, t) {
-    var x = s.escaped ? 800 : s.stage >= 3 ? 560 : s.stage >= 2 ? 356 : 318, base = 612, bob = Math.sin(t * 1.6) * 2.2;
+    var x = s.escaped ? 800 : s.stage >= 3 ? 505 : s.stage >= 2 ? 300 : 318, base = 612, bob = Math.sin(t * 1.6) * 2.2;
     c.save(); c.translate(x, base); c.scale(1.54, 1.54); c.translate(-x, -base);
     var reach = s.stage >= 4 ? 0.4 : 1; // arm raised searching early, lowered late
     poly(c, [[x - 26, base + 2], [x + 34, base + 2], [x + 210, base + 16], [x + 60, base + 20]], 'rgba(0,0,0,.42)'); // long lantern shadow
@@ -469,7 +469,7 @@
 
   // ---- ledger: discoveries recorded in-room, worked not stated ---------
   function ledger(c, s) {
-    var x = 298, y = 84, w = 162, h = 150;
+    var x = 282, y = 84, w = 178, h = 160;
     c.save(); c.translate(x + w / 2, y + h / 2); c.rotate(-0.021); c.translate(-x - w / 2, -y - h / 2);
     c.fillStyle = 'rgba(0,0,0,.5)'; rr(c, x + 6, y + 8, w, h, 6); c.fill();
     c.fillStyle = '#3a2817'; rr(c, x, y, w, h, 6); c.fill();
@@ -482,19 +482,19 @@
     function dotsRow(label, n, row, known) {
       var ry = y + 62 + row * 24;
       txt(c, label, x + 16, ry, 14, '#4a3418', 'left', 800, 1);
-      if (!known) { txt(c, '?', x + w - 24, ry, 17, '#8a3a2a', 'center', 800); return; }
-      for (var d = 0; d < n; d++) ell(c, x + 70 + d * 7.4, ry, 3.4, 3.4, '#1c1206');
+      if (!known) { txt(c, 'not yet', x + w - 30, ry, 12, '#8a3a2a', 'center', 400); return; }
+      for (var d = 0; d < n; d++) ell(c, x + 78 + d * 6.2, ry, 3.1, 3.1, '#1c1206');
+      txt(c, '\u2713 proven', x + w - 16, ry, 11.5, '#3d5a2a', 'right', 800);
     }
     poly(c, [[x + 7, y + 12], [x + w - 7, y + 12], [x + w - 7, y + 58], [x + 7, y + 92]], 'rgba(70,90,88,.20)'); // fogged top, legible below
     dotsRow('FOX', 4, 0, s.found.foxTag);
     dotsRow('OWL', 2, 1, s.found.owlTag);
     dotsRow('HERON', 9, 2, s.found.heronTag);
     if (s.found.jar1) {
-      txt(c, 'JARS', x + 16, y + 135, 14, '#4a3418', 'left', 800, 1);
-      [3, 1, 4, 2].forEach(function (m, j) {
-        for (var d = 0; d < m; d++) ell(c, x + 72 + j * 21 + (d % 2) * 7, y + 130 + Math.floor(d / 2) * 8, 2.8, 2.8, '#5a6b3a');
-      });
-    } else txt(c, 'JARS  ?', x + 16, y + 135, 14, 'rgba(74,52,24,.7)', 'left', 800, 1);
+      txt(c, 'JARS', x + 16, y + 132, 14, '#4a3418', 'left', 800, 1);
+      txt(c, '3 \u00b7 1 \u00b7 4 \u00b7 2 \u2713', x + 74, y + 132, 13, '#3d5a2a', 'left', 800);
+    } else txt(c, 'JARS  not counted', x + 16, y + 132, 13, 'rgba(74,52,24,.7)', 'left', 800, 0);
+    txt(c, 'dots \u2192 dials \u2192 moths \u2192 keys \u2192 door', x + 16, y + h - 13, 10, 'rgba(74,52,24,.9)', 'left', 700);
     c.restore();
   }
   function itemIcon(c, id, x, y) {
@@ -519,7 +519,7 @@
   function hud(c, s, ui) {
     // title block top-left over side wall; the parlour rule stated up front
     txt(c, 'THE GLASS-EYE ROOM', 22, 27, 25.5, '#f6e7c2', 'left', 800, 1);
-    txt(c, 'EVERY EYE WATCHES.', 24, 60, 21, '#ffb45e', 'left', 800, 1);
+    txt(c, 'WATCHED INK SLEEPS.', 24, 60, 21, '#ffb45e', 'left', 800, 1);
     c.fillStyle = 'rgba(201,162,90,.75)'; c.fillRect(24, 76, 238, 2);
     // counts centre-top + lock status strip (clean state feedback)
     c.fillStyle = 'rgba(6,10,11,.9)'; rr(c, 362, 6, 308, 46, 9); c.fill();
@@ -541,11 +541,10 @@
     c.fillStyle = 'rgba(8,14,15,.72)'; rr(c, 26, 96, 132, 28, 8); c.fill();
     c.strokeStyle = 'rgba(150,190,185,.5)'; c.lineWidth = 1.2; rr(c, 26, 96, 132, 28, 8); c.stroke();
     txt(c, 'DAWN IN ' + dawnTxt, 92, 111, 13, '#ffd9a0', 'center', 800, 1);
-    if (ui.hint) { // hint appears only after a real stall, never as a countdown
-      c.fillStyle = 'rgba(20,40,34,.92)'; rr(c, 166, 96, 150, 28, 8); c.fill();
-      c.strokeStyle = '#8fd07e'; c.lineWidth = 1.4; rr(c, 166, 96, 150, 28, 8); c.stroke();
-      txt(c, 'HINT READY (H)', 241, 111, 13, '#d8f2cf', 'center', 800, 1);
-    }
+    // hint state is always legible: it sleeps until a real 75s stall wakes it
+    c.fillStyle = ui.hint ? 'rgba(20,40,34,.92)' : 'rgba(8,14,15,.72)'; rr(c, 676, 54, 184, 28, 8); c.fill();
+    c.strokeStyle = ui.hint ? '#8fd07e' : 'rgba(150,190,185,.5)'; c.lineWidth = 1.4; rr(c, 676, 54, 184, 28, 8); c.stroke();
+    txt(c, ui.hint ? 'HINT READY (H)' : 'HINT SLEEPS \u00b7 STALL WAKES IT', 768, 69, 11.5, ui.hint ? '#d8f2cf' : 'rgba(225,235,228,.92)', 'center', 800, 0);
     // priced dilemma card (in-world tag, bottom-left) — decision + loss
     var card = dilemmaCard(s);
     if (card) {
@@ -585,8 +584,8 @@
       txt(c, b[1], b[2] + 17, 617, 7.5, 'rgba(225,215,190,.85)', 'center', 700);
     });
     var ribbon = null;
-    if (s.hatchOpen && !s.escaped) ribbon = (s.eyesClosed.fox && s.eyesClosed.owl && s.eyesClosed.deer) ? '2 OF 3 OPEN — UNWATCHED' : '2 OF 3 OPEN — COLD STORE';
-    else if (s.cabinetOpen && !s.escaped) ribbon = '1 OF 3 OPEN — CABINET';
+    if (s.hatchOpen && !s.escaped) ribbon = (s.eyesClosed.fox && s.eyesClosed.owl && s.eyesClosed.deer) ? '2 OF 3 OPEN \u00b7 UNWATCHED' : '2 OF 3 OPEN \u00b7 CLUES ' + s.clues + '/14';
+    else if (s.cabinetOpen && !s.escaped) ribbon = '1 OF 3 OPEN \u00b7 CLUES ' + s.clues + '/14';
     if (ribbon && !s.flooded) {
       c.fillStyle = 'rgba(10,20,14,.94)'; rr(c, 362, 56, 308, 34, 9); c.fill();
       c.strokeStyle = '#8fd07e'; c.lineWidth = 2.2; rr(c, 362, 56, 308, 34, 9); c.stroke();
@@ -613,6 +612,36 @@
     txt(c, big, 512, 296, 42, '#f0dfba', 'center', 800, 3);
     txt(c, small, 512, 338, 16.5, '#e8e2d2', 'center', 400);
   }
+  // Watched state, in-world: a watching mount throws a faint amber gaze to
+  // the door keyhole; turned, the gaze is gone and chalk wakes on the wall.
+  function gaze(c, s, t) {
+    var watchers = [
+      { k: 'fox', x: 196, y: 350, cy: 384 }, { k: 'deer', x: 512, y: 148, cy: 206 }, { k: 'owl', x: 700, y: 329, cy: 384 }
+    ];
+    var turned = 0;
+    watchers.forEach(function (w) {
+      if (s.eyesClosed[w.k]) {
+        turned++;
+        c.save(); c.globalCompositeOperation = 'lighter';
+        ell(c, w.x, w.y + 66, 74, 26, 'rgba(255,196,110,.14)'); c.restore();
+        c.fillStyle = 'rgba(10,16,14,.82)'; rr(c, w.x - 92, w.cy - 13, 184, 26, 8); c.fill();
+        c.strokeStyle = 'rgba(240,238,220,.55)'; c.lineWidth = 1.2; rr(c, w.x - 92, w.cy - 13, 184, 26, 8); c.stroke();
+        txt(c, '\u2713 unwatched \u2014 chalk awake', w.x, w.cy + 1, 13, 'rgba(240,238,220,.97)', 'center', 700);
+      } else {
+        c.save(); c.globalCompositeOperation = 'lighter';
+        var pulse = 0.17 + 0.05 * Math.sin(t * 1.8 + w.x);
+        poly(c, [[w.x, w.y], [884, 318], [884, 352]], 'rgba(255,176,84,' + pulse + ')');
+        c.restore();
+        ell(c, w.x, w.y, 13, 13, 'rgba(255,196,110,.20)');
+      }
+    });
+    if (!s.escaped) { // keyhole state: ringed amber while watched, green when free
+      var free = turned === 3;
+      c.strokeStyle = free ? '#8fd07e' : 'rgba(255,180,94,.85)'; c.lineWidth = 2.4;
+      c.beginPath(); c.arc(890, 335, 17, 0, 7); c.stroke();
+      if (free) txt(c, 'UNWATCHED', 937, 298, 13, '#d8f2cf', 'center', 800, 1);
+    }
+  }
   function vignette(c) {
     var g = c.createRadialGradient(512, 320, 270, 512, 320, 700);
     g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(0.68, 'rgba(0,0,0,.34)'); g.addColorStop(1, 'rgba(0,0,0,.82)');
@@ -621,7 +650,7 @@
   function draw(c, s, ui, t) {
     room(c, t); portrait(c, t); ledger(c, s); shelves(c, s); deer(c, s, t); fox(c, s, t); cabinet(c, s, t);
     owl(c, s, t); heron(c, s, t); bench(c, s, t); hatch(c, s, t); door(c, s, t);
-    apprentice(c, s, t);
+    apprentice(c, s, t); gaze(c, s, t);
     c.fillStyle = grad(c, 0, 0, 0, H, [[0, 'rgba(6,22,24,.26)'], [0.45, 'rgba(6,22,24,.05)'], [1, 'rgba(4,10,12,.30)']]);
     c.fillRect(0, 0, W, H); // one teal-shadow grade over the whole room
     speckle(c, 0, 0, W, H, 260); vignette(c); hud(c, s, ui);
@@ -630,11 +659,11 @@
   var HOTSPOTS = [
     { id: 'bench', x: 52, y: 400, w: 290, h: 120, label: 'search the workbench' },
     { id: 'foxTag', x: 128, y: 272, w: 140, h: 160, label: 'read the fox tag' },
-    { id: 'fox', x: 128, y: 272, w: 140, h: 160, label: 'turn the fox', eyes: 'fox', when: function (s) { return s.items.includes('doorKey'); } },
+    { id: 'fox', x: 128, y: 272, w: 140, h: 160, label: 'turn the fox', eyes: 'fox' },
     { id: 'owlSeam', x: 644, y: 282, w: 116, h: 150, label: 'the owl seam' },
-    { id: 'owl', x: 644, y: 282, w: 116, h: 150, label: 'turn the owl', eyes: 'owl', when: function (s) { return s.items.includes('doorKey'); } },
+    { id: 'owl', x: 644, y: 282, w: 116, h: 150, label: 'turn the owl', eyes: 'owl' },
     { id: 'heronTag', x: 758, y: 296, w: 130, h: 196, label: 'read the heron tag' },
-    { id: 'deer', x: 430, y: 26, w: 170, h: 190, label: 'turn the deer', eyes: 'deer', when: function (s) { return s.items.includes('doorKey'); } },
+    { id: 'deer', x: 430, y: 26, w: 170, h: 190, label: 'turn the deer', eyes: 'deer' },
     { id: 'dial0', x: 426, y: 410, w: 52, h: 58, label: 'turn dial 1', dial: 0 },
     { id: 'dial1', x: 486, y: 410, w: 52, h: 58, label: 'turn dial 2', dial: 1 },
     { id: 'dial2', x: 546, y: 410, w: 52, h: 58, label: 'turn dial 3', dial: 2 },

@@ -6,14 +6,20 @@ const G = require('./game/game-state.js');
 let pass = 0, fail = 0;
 function eq(name, got, want) {
   if (JSON.stringify(got) === JSON.stringify(want)) { pass++; }
-  else { fail++; // 14 clues total, 4 endings, steps counted
-s = G.newGame(); ['portrait','ledger','shelves'].forEach(a=>G.act(s,a,null,0)); eq('side clues', s.clues, 3);
-eq('ending A', G.ending(G.preset(4)), 1);
-s = G.preset(4); s.cracked = 1; eq('ending B', G.ending(s), 2); s.cracked = 2; eq('ending C', G.ending(s), 3);
-s = G.newGame(); s.dials=[1,1,1]; G.act(s,'cabinetTry',null,0); G.act(s,'cabinetTry',null,0); G.act(s,'cabinetTry',null,0);
-eq('ending flood', G.ending(s), 4); eq('steps counted', s.steps, 3);
-console.log('FAIL', name, 'got', JSON.stringify(got), 'want', JSON.stringify(want)); }
+  else { fail++; console.log('FAIL', name, 'got', JSON.stringify(got), 'want', JSON.stringify(want)); }
 }
+// 14 clues total, 4 endings, steps counted
+let s0 = G.newGame(); ['portrait','ledger','shelves'].forEach(a=>G.act(s0,a,null,0)); eq('side clues', s0.clues, 3);
+eq('ending A', G.ending(G.preset(4)), 1);
+s0 = G.preset(4); s0.cracked = 1; eq('ending B', G.ending(s0), 2); s0.cracked = 2; eq('ending C', G.ending(s0), 3);
+s0 = G.newGame(); s0.dials=[1,1,1]; G.act(s0,'cabinetTry',null,0); G.act(s0,'cabinetTry',null,0); G.act(s0,'cabinetTry',null,0);
+eq('ending flood', G.ending(s0), 4); eq('steps counted', s0.steps, 3);
+// R15 watched-ink: turning a mount before the key wakes chalk, gaze state flips
+s0 = G.newGame(); G.act(s0,'eyes','fox',0);
+eq('turn early allowed', s0.eyesClosed.fox, true); eq('chalk wakes', s0.found.chalk_fox, true);
+eq('chalk log', s0.log.includes('WATCHED INK SLEEPS'), true);
+G.act(s0,'eyes','fox',0); eq('turn back watches', s0.eyesClosed.fox, false);
+eq('cover mid-progress', [G.preset(1).cabinetOpen, G.preset(1).eyesClosed.fox, G.preset(1).clues], [true, true, 10]);
 // Full clean chain: needle -> tags -> unpick -> dials -> jars -> keypad -> key -> turn mounts -> out
 let s = G.newGame();
 G.act(s, 'bench', null, 0); eq('needle+awl', s.items, ['needle','awl']);
@@ -43,7 +49,7 @@ eq('no hint early', G.hintDue(s, 5000), false); eq('hint after stall', G.hintDue
 eq('no hint at 18s', G.hintDue(s, 18000), false);
 eq('hint names bench first', G.hint(s).includes('workbench'), true);
 // Presets are real states
-eq('preset1 clues', G.preset(1).clues, 4);
+eq('preset1 clues', G.preset(1).clues, 10);
 eq('preset2 cabinet open+jars', [G.preset(2).cabinetOpen, G.preset(2).clues, G.preset(2).hatchOpen], [true, 10, false]);
 eq('preset3 hatch+key+turned', [G.preset(3).hatchOpen, G.preset(3).items.includes('doorKey'), G.preset(3).eyesClosed, G.preset(3).escaped, G.preset(3).clues], [true, true, {fox:true,owl:true,deer:true}, false, 12]);
 eq('preset4 escaped clean', [G.preset(4).escaped, G.preset(4).cracked, G.preset(4).clues], [true, 0, 12]);
