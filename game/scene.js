@@ -105,7 +105,6 @@
     var counts = [2, 0, 3, 1, 2];
     counts.forEach(function (m, i) { jar(c, 650 + i * 44, 112, 1, m, s.cracked > i + 1, i * 7 + 3); });
     [1, 4, 0, 2].forEach(function (m, i) { jar(c, 662 + i * 52, 196, 1, m, false, i * 11 + 5); });
-    txt(c, 'CORVANE & SON — EST. 1891', 752, 282, 12, 'rgba(201,162,90,.75)', 'center', 700, 2);
   }
 
   // ---- mounts (the watchers) --------------------------------------------
@@ -212,7 +211,8 @@
     rr(c, x, y, w, h, 8); c.fill();
     c.strokeStyle = '#6d4a22'; c.lineWidth = 3; rr(c, x, y, w, h, 8); c.stroke();
     grain(c, x + 6, y + 168, w - 12, 66, 6, 'rgba(0,0,0,.16)');
-    txt(c, 'SPECIMEN CABINET', x + w / 2, y + 20, 15, '#d9b878', 'center', 700, 3);
+txt(c, 'SPECIMEN CABINET', x + w / 2, y + 20, 15, '#d9b878', 'center', 700, 3);
+    if (s.cabinetOpen) { c.fillStyle = 'rgba(24,52,28,.94)'; rr(c, x + w / 2 - 82, y - 16, 164, 30, 8); c.fill(); c.strokeStyle = '#8fd07e'; c.lineWidth = 1.8; rr(c, x + w / 2 - 82, y - 16, 164, 30, 8); c.stroke(); ell(c, x + w / 2 - 66, y - 1, 5, 5, '#8fd07e'); txt(c, 'CABINET OPEN', x + w / 2 + 8, y, 16, '#d8f2cf', 'center', 800, 1); }
     // glass doors
     [x + 14, x + w / 2 + 4].forEach(function (dx) {
       c.fillStyle = s.cabinetOpen ? '#0d1512' : 'rgba(120,165,160,.20)';
@@ -273,7 +273,6 @@
       c.beginPath(); c.moveTo(x + 52, y + 18); c.quadraticCurveTo(x + 78, y + 8, x + 104, y + 16); c.stroke();
       ell(c, x + 104, y + 16, 3, 3, 'rgba(245,238,215,' + gl + ')');
     }
-    txt(c, 'WORKBENCH', x + 134, y + 96, 12, 'rgba(217,184,120,.85)', 'center', 700, 3);
   }
 
   // ---- floor hatch + keypad post (lock 2) --------------------------------
@@ -289,7 +288,8 @@
       // lid thrown back
       poly(c, [[x, y], [x + 196, y], [x + 210, y - 44], [x + 14, y - 44]], '#2c2114');
       c.strokeStyle = '#6d4a22'; c.lineWidth = 2.4; poly(c, [[x, y], [x + 196, y], [x + 210, y - 44], [x + 14, y - 44]]); c.stroke();
-      txt(c, 'COLD STORE', x + 98, y - 22, 13, '#d9b878', 'center', 700, 3);
+txt(c, 'COLD STORE', x + 98, y - 22, 13, '#d9b878', 'center', 700, 3);
+      c.fillStyle = 'rgba(24,52,28,.94)'; rr(c, x + 18, y - 74, 160, 28, 8); c.fill(); c.strokeStyle = '#8fd07e'; c.lineWidth = 1.8; rr(c, x + 18, y - 74, 160, 28, 8); c.stroke(); ell(c, x + 34, y - 60, 5, 5, '#8fd07e'); txt(c, 'HATCH OPEN', x + 106, y - 59, 16, '#d8f2cf', 'center', 800, 1);
     } else {
       poly(c, [[x + 8, y + 4], [x + 188, y + 4], [x + 218, y + 54], [x - 22, y + 54]], grad(c, 0, y, 0, y + 58, [[0, '#3a2a16'], [1, '#241708']]));
       c.strokeStyle = '#6d4a22'; c.lineWidth = 2.4;
@@ -352,7 +352,7 @@
   // ---- apprentice with lantern -------------------------------------------
   function apprentice(c, s, t) {
     var x = s.escaped ? 800 : s.stage >= 3 ? 548 : s.stage >= 2 ? 372 : 314, base = 612, bob = Math.sin(t * 1.6) * 2.2;
-    c.save(); c.translate(x, base); c.scale(1.08, 1.08); c.translate(-x, -base);
+    c.save(); c.translate(x, base); c.scale(1.18, 1.18); c.translate(-x, -base);
     var reach = s.stage >= 4 ? 0.4 : 1; // arm raised searching early, lowered late
     c.fillStyle = 'rgba(0,0,0,.5)'; ell(c, x, base + 8, 62, 12, 'rgba(0,0,0,.5)');
     // coat (long, dark green-brown), legs, boots
@@ -425,7 +425,7 @@
 
   // ---- ledger: discoveries recorded in-room, worked not stated ---------
   function ledger(c, s) {
-    var x = 330, y = 100, w = 104, h = 140;
+    var x = 322, y = 96, w = 118, h = 152;
     c.fillStyle = 'rgba(0,0,0,.5)'; rr(c, x + 6, y + 8, w, h, 6); c.fill();
     c.fillStyle = '#3a2817'; rr(c, x, y, w, h, 6); c.fill();
     c.fillStyle = grad(c, x, y, x, y + h, [[0, '#efe3c2'], [1, '#d9c69a']]);
@@ -437,7 +437,7 @@
     function dotsRow(label, n, row, known) {
       txt(c, label, x + 14, y + 45 + row * 17, 10.5, '#4a3418', 'left', 800, 1);
       if (!known) { txt(c, '?', x + w - 22, y + 45 + row * 17, 13, '#8a3a2a', 'center', 800); return; }
-      for (var d = 0; d < n; d++) ell(c, x + 56 + d * 3.9, y + 45 + row * 17, 1.9, 1.9, '#241a0e');
+      for (var d = 0; d < n; d++) ell(c, x + 58 + d * 4.6, y + 45 + row * 17, 1.7, 1.7, '#241a0e');
     }
     dotsRow('FOX', 4, 0, s.found.foxTag);
     dotsRow('OWL', 2, 1, s.found.owlTag);
@@ -474,25 +474,27 @@
   // ---- HUD (small) ---------------------------------------------------------
   function hud(c, s, ui) {
     // title block top-left over side wall; the parlour rule stated up front
-    txt(c, 'THE GLASS-EYE ROOM', 24, 30, 25, '#f0dfba', 'left', 800, 1);
-    txt(c, 'Master Corvane counts his specimens at dawn.', 27, 57, 14.5, 'rgba(225,215,190,.92)', 'left', 400);
-    txt(c, '“Nothing leaves watched.”', 27, 79, 15, '#e8c9a0', 'left', 800);
+    txt(c, 'THE GLASS-EYE ROOM', 22, 28, 27, '#f6e7c2', 'left', 800, 1);
+    txt(c, 'EVERY EYE WATCHES.', 24, 56, 19, '#ffb45e', 'left', 800, 1);
+    txt(c, 'TURN THEM ALL. OUT BY DAWN.', 24, 80, 16.5, '#f0dfba', 'left', 800, 1);
     // counts centre-top + lock status strip (clean state feedback)
     c.fillStyle = 'rgba(8,14,15,.72)'; rr(c, 366, 12, 300, 32, 8); c.fill();
     c.strokeStyle = 'rgba(201,162,90,.55)'; c.lineWidth = 1.4; rr(c, 366, 12, 300, 32, 8); c.stroke();
     txt(c, '3 LOCKS · 14 CLUES · 4 ENDINGS', 516, 29, 15.5, '#f0dfba', 'center', 800, 1);
-    var locks = [['CABINET', s.cabinetOpen], ['HATCH', s.hatchOpen], ['DOOR', s.escaped]];
-    c.fillStyle = 'rgba(8,14,15,.78)'; rr(c, 366, 48, 300, 26, 8); c.fill();
-    c.strokeStyle = 'rgba(150,190,185,.45)'; c.lineWidth = 1.2; rr(c, 366, 48, 300, 26, 8); c.stroke();
-    locks.forEach(function (L, i) {
-      var lx = 416 + i * 100;
-      ell(c, lx - 42, 61, 5, 5, L[1] ? '#8fd07e' : 'rgba(225,215,190,.35)');
-      txt(c, L[0] + (L[1] ? ' OPEN' : ''), lx + 4, 61.5, 11.5, L[1] ? '#bfe6b8' : 'rgba(225,215,190,.85)', 'center', 800, 0);
+    // THE CHAIN in the counts row: each clue answers the next lock, 2s read.
+    var chain = [['TAGS', s.found.owlTag], ['DIALS', s.cabinetOpen], ['JARS', !!s.found.jar1],
+      ['KEYPAD', s.hatchOpen], ['EYES', s.eyesClosed.fox && s.eyesClosed.owl && s.eyesClosed.deer], ['KEY', s.escaped]];
+    c.fillStyle = 'rgba(8,14,15,.85)'; rr(c, 322, 48, 388, 28, 8); c.fill();
+    c.strokeStyle = 'rgba(255,180,94,.65)'; c.lineWidth = 1.6; rr(c, 322, 48, 388, 28, 8); c.stroke();
+    chain.forEach(function (st, i) {
+      var cx = 356 + i * 64;
+      txt(c, (st[1] ? '✓' : '') + st[0], cx, 63, st[0].length > 6 ? 11 : 12.5, st[1] ? '#8fd07e' : '#f0dfba', 'center', 800, 0);
+      if (i < 5) txt(c, '→', cx + 32, 63, 13, 'rgba(255,180,94,.95)', 'center', 800);
     });
     // jar-loss pips + clue count
     txt(c, 'CLUES ' + s.clues + '/14', 700, 29, 15, '#cfe4dc', 'left', 800, 1);
     for (var i = 0; i < 3; i++) jar(c, 788 + i * 30, 10, 0.62, 0, i < s.cracked, i * 3);
-    txt(c, s.cracked >= 3 ? 'FLOODED' : (3 - s.cracked) + ' JARS TO THE FLOOD', 788, 60, 11.5, s.cracked ? '#f0a49a' : 'rgba(225,215,190,.9)', 'left', 800, 1);
+    txt(c, s.cracked >= 3 ? 'FLOODED' : (3 - s.cracked) + ' JARS TO FLOOD · ' + s.steps + ' STEPS', 788, 60, 11.5, s.cracked ? '#f0a49a' : 'rgba(225,215,190,.9)', 'left', 800, 1);
     // sound + pause (visible controls)
     [['♪', ui.sound ? 'SOUND ON' : 'MUTED', 912], ['❚❚', ui.paused ? 'RESUME' : 'PAUSE', 966]].forEach(function (b) {
       c.fillStyle = 'rgba(8,14,15,.78)'; rr(c, b[2], 12, 46, 40, 8); c.fill();
@@ -505,7 +507,17 @@
     var remainTxt = Math.floor(remain / 60) + ':' + ('0' + (remain % 60)).slice(-2);
     c.fillStyle = 'rgba(8,14,15,.72)'; rr(c, 26, 96, 216, 28, 8); c.fill();
     c.strokeStyle = 'rgba(150,190,185,.5)'; c.lineWidth = 1.2; rr(c, 26, 96, 216, 28, 8); c.stroke();
-    txt(c, ui.hint ? 'HINT READY — press H' : 'HINT IN ' + remainTxt + ' IF YOU STALL', 134, 111, 12.5, '#cfe4dc', 'center', 700, 1);
+    var dawn = Math.max(0, 3600 - Math.floor(ui.now / 1000));
+    var dawnTxt = Math.floor(dawn / 60) + ':' + ('0' + (dawn % 60)).slice(-2);
+    txt(c, 'DAWN IN ' + dawnTxt + (ui.hint ? ' · HINT READY (H)' : ' · HINT ' + remainTxt), 134, 111, 13, '#ffd9a0', 'center', 800, 1);
+    // amber ring on the object the dilemma card is about (decision in-world)
+    var target = !s.found.owlTag ? [700, 350, 62, 74] : !s.cabinetOpen ? [512, 360, 128, 128]
+      : !s.hatchOpen ? [512, 408, 128, 128] : !s.items.includes('doorKey') ? [536, 566, 130, 44]
+      : (s.eyesClosed.fox && s.eyesClosed.owl && s.eyesClosed.deer) ? [937, 311, 84, 204] : [700, 350, 62, 74];
+    if (!s.escaped && !s.flooded) {
+      c.save(); c.strokeStyle = 'rgba(255,180,94,.95)'; c.lineWidth = 3; c.setLineDash([10, 7]);
+      c.beginPath(); c.ellipse(target[0], target[1], target[2], target[3], 0, 0, 7); c.stroke(); c.restore();
+    }
     // priced dilemma card (in-world tag, bottom-left) — decision + loss
     var card = dilemmaCard(s);
     if (card) {
@@ -535,9 +547,9 @@
     if (s.hatchOpen && !s.escaped) ribbon = (s.eyesClosed.fox && s.eyesClosed.owl && s.eyesClosed.deer) ? '2 OF 3 OPEN — UNWATCHED, TURN KEY' : '2 OF 3 OPEN — COLD STORE';
     else if (s.cabinetOpen && !s.escaped) ribbon = '1 OF 3 OPEN — COUNT THE JARS';
     if (ribbon && !s.flooded) {
-      c.fillStyle = 'rgba(10,20,14,.88)'; rr(c, 512 - 196, 82, 392, 38, 9); c.fill();
-      c.strokeStyle = '#8fd07e'; c.lineWidth = 1.8; rr(c, 512 - 196, 82, 392, 38, 9); c.stroke();
-      txt(c, ribbon, 512, 102, 19, '#d8f2cf', 'center', 800, 1);
+      c.fillStyle = 'rgba(10,20,14,.92)'; rr(c, 600 - 190, 84, 380, 38, 9); c.fill();
+      c.strokeStyle = '#8fd07e'; c.lineWidth = 2; rr(c, 600 - 190, 84, 380, 38, 9); c.stroke();
+      txt(c, ribbon, 600, 104, 19, '#d8f2cf', 'center', 800, 1);
     }
     if (s.escaped) banner(c, 'OUT BEFORE THE COUNT', 'ENDING ' + root.GlassEye.ending(s) + ' OF 4 — GRADE ' + root.GlassEye.grade(s) + ' · ' + s.clues + '/14 clues · ' + s.cracked + ' jars · ' + s.steps + ' steps — R again');
     if (s.flooded) banner(c, 'THE ROOM FLOODS', 'ENDING 4 OF 4 · three jars cracked · clues ' + s.clues + '/14 · ' + s.steps + ' steps — R to try again');
