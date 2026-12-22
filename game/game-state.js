@@ -1,5 +1,5 @@
 // game-state.js — THE GLASS-EYE ROOM rules: one taxidermy parlour, 3 locks,
-// 9 linked clues, 4 priced dilemmas. Pure logic, no DOM: node-testable.
+// 14 linked clues, 4 priced dilemmas, 4 endings (A/B/C out, flood). Pure logic, no DOM: node-testable.
 // SPDX-License-Identifier: MIT
 (function (root) {
   'use strict';
@@ -14,8 +14,8 @@
   function newGame() {
     return {
       stage: 0,               // 0 search, 1 cabinet, 2 jars/hatch, 3 cold store, 4 door, 5 out
-      items: [],              // needle, brassKey, coldKey, doorKey
-      clues: 0,               // of 9
+      items: [],              // needle, awl, brassKey, chalk, doorKey (5 slots)
+      clues: 0, steps: 0,     // clues of 14; steps = real actions taken
       found: {},              // hotspot id -> true
       dials: [0, 0, 0],
       pin: [],
@@ -41,9 +41,10 @@
   // themselves in-world and never silently fail.
   function act(s, action, arg, now) {
     if (s.escaped || s.flooded) return s;
+    s.steps++;
     switch (action) {
       case 'bench': // search workbench -> bone needle (clue 1)
-        if (!has(s, 'needle')) { gain(s, 'needle'); clue(s, 'bench'); s.log = 'Under the awls: a bone needle, still threaded. Someone was mid-repair.'; progress(s, now); }
+        if (!has(s, 'needle')) { gain(s, 'needle'); gain(s, 'awl'); clue(s, 'bench'); s.log = 'Under the tools: a bone needle, still threaded — and a steel awl.'; progress(s, now); }
         else s.log = 'Awls, wire, glass eyes in a dish. Nothing else moves.';
         break;
       case 'foxTag': clue(s, 'foxTag'); s.log = 'The fox tag is stitched, not written: four black dots in a row.'; progress(s, now); break;
@@ -53,6 +54,9 @@
         if (has(s, 'needle')) { clue(s, 'owlTag'); s.log = 'You unpick the seam stitch by stitch. Inside: a tag with two dots. The owl keeps its shape.'; }
         else { clue(s, 'owlTag'); crack(s, 'You tear the seam open by hand.'); s.log += ' Inside the stuffing: a tag with two dots.'; }
         progress(s, now); break;
+      case 'portrait': clue(s, 'portrait'); s.log = 'Corvane\'s portrait. The painted eyes follow the lantern. He counts at dawn.'; progress(s, now); break;
+      case 'ledger': clue(s, 'ledger'); s.log = 'The ledger records what you work out — dots and deductions, never answers.'; progress(s, now); break;
+      case 'shelves': clue(s, 'shelves'); s.log = 'Shelf jars. Whatever drowned in them, it was not moths. A decoy row.'; progress(s, now); break;
       case 'dial': // arg = dial index; cycles 0-9
         if (s.cabinetOpen) { s.log = 'The cabinet stands open.'; break; }
         s.dials[arg] = (s.dials[arg] + 1) % 10; s.log = 'Dial ' + (arg + 1) + ' clicks to ' + s.dials[arg] + '.'; break;
@@ -85,8 +89,8 @@
       case 'coldStore': // below the hatch: door key + the parlour rule (clue 9)
         if (!s.hatchOpen) { s.log = 'Sealed. The keypad on the hatch frame waits.'; break; }
         if (!has(s, 'doorKey')) {
-          gain(s, 'doorKey'); clue(s, 'rule'); s.stage = Math.max(s.stage, 4);
-          s.log = 'The door key hangs from a hook. Chalked above it: NOTHING LEAVES WATCHED.';
+          gain(s, 'doorKey'); gain(s, 'chalk'); clue(s, 'rule'); s.stage = Math.max(s.stage, 4);
+          s.log = 'Door key and chalk on a hook. Chalked above: NOTHING LEAVES WATCHED.';
           progress(s, now);
         } else s.log = 'Cold hooks, empty skins. The chalk rule stays with you.';
         break;
@@ -104,8 +108,9 @@
           progress(s, now);
         }
         break;
-      case 'forceHatch': // dilemma: force it, priced
+      case 'forceHatch': // dilemma: force it with the awl, priced
         if (s.hatchOpen) break;
+        if (!has(s, 'awl')) { s.log = 'Bare hands slide off the hatch. You need a tool to lever it.'; break; }
         s.hatchOpen = true; s.stage = Math.max(s.stage, 3); crack(s, 'You lever the hatch with an awl.');
         s.log += ' It opens — loudly.'; progress(s, now); break;
       default: s.log = 'Nothing answers.';
@@ -125,6 +130,11 @@
     if (watching.length) return 'Hint: nothing leaves watched. Turn every mount to the wall.';
     return 'Hint: now the door.';
   }
+  function ending(s) { // 4 real endings: A/B/C out by jars cracked, flood
+    if (s.flooded) return 4;
+    if (!s.escaped) return 0;
+    return s.cracked === 0 ? 1 : s.cracked === 1 ? 2 : 3;
+  }
   function grade(s) {
     if (s.flooded) return 'FLOODED';
     if (!s.escaped) return '—';
@@ -133,7 +143,7 @@
   // Shot presets for screenshots: real states reached by real actions.
   function preset(n) {
     var s = newGame(); s.startedAt = 0; s.lastProgressAt = 0;
-    var seq = ['bench', 'foxTag', 'heronTag'];                               // cover: mid-search
+    var seq = ['bench', 'foxTag', 'ledger', 'heronTag'];                               // cover: mid-search
     if (n >= 2) seq.push('owlSeam');
     seq.forEach(function (a) { act(s, a, null, 0); });
     // shot 2: cabinet OPEN, jars counted — lock 1 state
@@ -148,7 +158,7 @@
     if (n >= 4) act(s, 'door', null, 0);
     return s;
   }
-  var api = { newGame: newGame, act: act, hint: hint, hintDue: hintDue, grade: grade, preset: preset,
+  var api = { newGame: newGame, act: act, hint: hint, hintDue: hintDue, grade: grade, ending: ending, preset: preset,
               CABINET_CODE: CABINET_CODE, HATCH_CODE: HATCH_CODE, MAX_CRACKED: MAX_CRACKED, HINT_AFTER_MS: HINT_AFTER_MS };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   root.GlassEye = api;

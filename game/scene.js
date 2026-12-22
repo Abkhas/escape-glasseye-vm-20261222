@@ -15,6 +15,15 @@
     c.fillText(s, x, y); try { c.letterSpacing = '0px'; } catch (e) {}
   }
   function grad(c, x0, y0, x1, y1, stops) { var g = c.createLinearGradient(x0, y0, x1, y1); stops.forEach(function (s) { g.addColorStop(s[0], s[1]); }); return g; }
+  function grain(c, x, y, w, h, n, col) { // deterministic material texture
+    c.strokeStyle = col; c.lineWidth = 1.1;
+    for (var i = 0; i < n; i++) { var gy = y + ((i * 37) % Math.max(8, h - 6)) + 3, wob = ((i * 53) % 9) - 4;
+      c.beginPath(); c.moveTo(x + 4, gy); c.quadraticCurveTo(x + w / 2, gy + wob, x + w - 4, gy - wob * 0.5); c.stroke(); }
+  }
+  function speckle(c, x, y, w, h, n) {
+    for (var i = 0; i < n; i++) { var sx = x + ((i * 97) % w), sy = y + ((i * 61) % h);
+      c.fillStyle = i % 3 ? 'rgba(0,0,0,.16)' : 'rgba(210,225,215,.05)'; c.fillRect(sx, sy, 3, 2); }
+  }
 
   // ---- room shell -------------------------------------------------------
   function room(c, t) {
@@ -22,7 +31,7 @@
     // back wall (deep teal plaster, wainscot)
     c.fillStyle = grad(c, 0, 60, 0, 480, [[0, '#1d3436'], [0.7, '#16282a'], [1, '#101d1f']]); c.fillRect(150, 62, 724, 416);
     c.fillStyle = '#0e1a1c'; c.fillRect(150, 392, 724, 86);
-    c.fillStyle = '#2a4446'; c.fillRect(150, 388, 724, 5);
+    c.fillStyle = '#2a4446'; c.fillRect(150, 388, 724, 5); speckle(c, 156, 68, 712, 314, 130);
     for (var i = 0; i < 9; i++) { c.strokeStyle = 'rgba(0,0,0,.35)'; c.strokeRect(166 + i * 80, 402, 62, 62); }
     // side walls in perspective
     poly(c, [[0, 0], [150, 62], [150, 478], [0, 640]], '#132426');
@@ -58,6 +67,9 @@
       for (var r = 18; r <= 62; r += 15) { c.beginPath(); c.arc(w[0], w[1], r, w[2] > 0 ? 0 : Math.PI / 2, w[2] > 0 ? Math.PI / 2 : Math.PI); c.stroke(); }
       for (var a = 0; a <= 4; a++) { var ang = (w[2] > 0 ? 0 : Math.PI / 2) + a * Math.PI / 8; c.beginPath(); c.moveTo(w[0], w[1]); c.lineTo(w[0] + Math.cos(ang) * 64, w[1] + Math.sin(ang) * 64); c.stroke(); }
     });
+    c.save(); c.globalCompositeOperation = 'lighter';
+    ell(c, 512, 502, 240, 26, 'rgba(255,170,80,.07)'); ell(c, 752, 300, 150, 90, 'rgba(255,150,70,.05)');
+    ell(c, 255, 300, 120, 130, 'rgba(150,190,185,.06)'); c.restore();
     // dust in the shaft
     c.fillStyle = 'rgba(220,235,230,.5)';
     for (var d = 0; d < 26; d++) { var dx = 280 + ((d * 67 + t * 6) % 240), dy = 300 + ((d * 41 + t * 11) % 280); c.fillRect(dx, dy, 2, 2); }
@@ -199,6 +211,7 @@
     c.fillStyle = grad(c, x, y, x + w, y, [[0, '#33200f'], [0.5, '#4a2f16'], [1, '#2c1b0c']]);
     rr(c, x, y, w, h, 8); c.fill();
     c.strokeStyle = '#6d4a22'; c.lineWidth = 3; rr(c, x, y, w, h, 8); c.stroke();
+    grain(c, x + 6, y + 168, w - 12, 66, 6, 'rgba(0,0,0,.16)');
     txt(c, 'SPECIMEN CABINET', x + w / 2, y + 20, 15, '#d9b878', 'center', 700, 3);
     // glass doors
     [x + 14, x + w / 2 + 4].forEach(function (dx) {
@@ -241,7 +254,7 @@
     c.fillStyle = 'rgba(0,0,0,.4)'; ell(c, x + 130, y + 104, 150, 13, 'rgba(0,0,0,.4)');
     c.fillStyle = grad(c, x, y, x, y + 90, [[0, '#4a3018'], [1, '#2c1c0e']]);
     poly(c, [[x, y], [x + 268, y - 14], [x + 286, y + 16], [x + 14, y + 30]], '#5a3c1e'); // top
-    c.fillRect(x + 16, y + 28, 252, 58);
+    c.fillRect(x + 16, y + 28, 252, 58); grain(c, x + 18, y + 30, 248, 54, 8, 'rgba(0,0,0,.3)');
     c.strokeStyle = '#6d4a22'; c.lineWidth = 2; c.strokeRect(x + 30, y + 40, 104, 36); c.strokeRect(x + 146, y + 40, 104, 36);
     ell(c, x + 82, y + 58, 5, 5, '#c9a24a'); ell(c, x + 198, y + 58, 5, 5, '#c9a24a');
     // tools: awls, scalpel, dish of glass eyes, half-stuffed stoat
@@ -282,7 +295,7 @@
       c.strokeStyle = '#6d4a22'; c.lineWidth = 2.4;
       [0.33, 0.66].forEach(function (f) { c.beginPath(); c.moveTo(x + 8 + 180 * f, y + 4); c.lineTo(x - 22 + 240 * f, y + 54); c.stroke(); });
       ell(c, x + 98, y + 30, 13, 9, '#17100a'); ell(c, x + 98, y + 30, 7, 4.6, '#c9a24a'); // ring handle
-      txt(c, 'COLD STORE — SEALED', x + 98, y - 12, 12, 'rgba(217,184,120,.9)', 'center', 700, 2);
+      txt(c, 'COLD STORE — SEALED', x + 82, y + 17, 11.5, 'rgba(232,201,160,.95)', 'center', 800, 2);
     }
     // keypad post beside hatch
     var kx = 650, ky = 436;
@@ -303,6 +316,7 @@
   // ---- door (lock 3) ------------------------------------------------------
   function door(c, s, t) {
     var x = 866, y = 118, w = 142, h = 386;
+    ell(c, x + w / 2, y + h + 16, w / 2 + 22, 13, 'rgba(0,0,0,.5)');
     if (s.escaped) { // dawn beyond
       c.fillStyle = grad(c, x, y, x, y + h, [[0, '#f6d9a0'], [0.6, '#e8a866'], [1, '#b06a3a']]); c.fillRect(x, y, w, h);
       ell(c, x + w / 2, y + 120, 30, 30, '#fff3d0');
@@ -322,7 +336,8 @@
       var by = y + 74 + i * 134;
       c.fillStyle = '#14100c'; rr(c, x - 6, by - 11, 58, 22, 5); c.fill();
       c.fillStyle = open ? '#7fae7a' : '#9aa4a6'; rr(c, x - 2 + (open ? -18 : 8), by - 7, 40, 14, 4); c.fill();
-      txt(c, open ? 'OPEN' : 'LOCK ' + (i + 1), x + 96, by, 12, open ? '#bfe6b8' : '#e8c9a0', 'center', 800, 1);
+      if (open) { c.fillStyle = 'rgba(24,52,28,.92)'; rr(c, x + 56, by - 13, 76, 26, 7); c.fill(); c.strokeStyle = '#8fd07e'; c.lineWidth = 1.6; rr(c, x + 56, by - 13, 76, 26, 7); c.stroke(); ell(c, x + 68, by, 4.5, 4.5, '#8fd07e'); }
+      txt(c, open ? 'OPEN' : 'LOCK ' + (i + 1), x + (open ? 100 : 96), by, open ? 15 : 12, open ? '#d8f2cf' : '#e8c9a0', 'center', 800, 1);
     });
     ell(c, x + 24, y + 208, 11, 11, '#c9a24a'); ell(c, x + 24, y + 208, 5, 5, '#241708'); // knob
     if (s.items.includes('doorKey') && !s.escaped) {
@@ -336,7 +351,8 @@
 
   // ---- apprentice with lantern -------------------------------------------
   function apprentice(c, s, t) {
-    var x = s.escaped ? 800 : s.stage >= 3 ? 548 : s.stage >= 2 ? 372 : 328, base = 612, bob = Math.sin(t * 1.6) * 2.2;
+    var x = s.escaped ? 800 : s.stage >= 3 ? 548 : s.stage >= 2 ? 372 : 314, base = 612, bob = Math.sin(t * 1.6) * 2.2;
+    c.save(); c.translate(x, base); c.scale(1.08, 1.08); c.translate(-x, -base);
     var reach = s.stage >= 4 ? 0.4 : 1; // arm raised searching early, lowered late
     c.fillStyle = 'rgba(0,0,0,.5)'; ell(c, x, base + 8, 62, 12, 'rgba(0,0,0,.5)');
     // coat (long, dark green-brown), legs, boots
@@ -389,6 +405,7 @@
       ell(c, mx + 4, my, 5, 2 + flap * 3, 'rgba(238,228,200,.92)');
       ell(c, mx, my, 1.6, 3.4, '#8a7648');
     }
+    c.restore();
   }
 
   function portrait(c, t) {
@@ -408,13 +425,13 @@
 
   // ---- ledger: discoveries recorded in-room, worked not stated ---------
   function ledger(c, s) {
-    var x = 330, y = 104, w = 104, h = 132;
+    var x = 330, y = 100, w = 104, h = 140;
     c.fillStyle = 'rgba(0,0,0,.5)'; rr(c, x + 6, y + 8, w, h, 6); c.fill();
     c.fillStyle = '#3a2817'; rr(c, x, y, w, h, 6); c.fill();
     c.fillStyle = grad(c, x, y, x, y + h, [[0, '#efe3c2'], [1, '#d9c69a']]);
     rr(c, x + 7, y + 12, w - 14, h - 20, 4); c.fill();
     ell(c, x + w / 2, y + 9, 9, 7, '#8a6a34'); // clip
-    txt(c, 'LEDGER', x + w / 2, y + 28, 13, '#4a3418', 'center', 800, 3);
+    txt(c, 'LEDGER (J)', x + w / 2, y + 28, 12.5, '#4a3418', 'center', 800, 2);
     c.strokeStyle = 'rgba(122,100,56,.55)'; c.lineWidth = 1;
     for (var i = 0; i < 5; i++) { c.beginPath(); c.moveTo(x + 14, y + 52 + i * 17); c.lineTo(x + w - 14, y + 52 + i * 17); c.stroke(); }
     function dotsRow(label, n, row, known) {
@@ -432,14 +449,22 @@
         if (j < 3) txt(c, '·', x + 59 + j * 13, y + 96, 12, '#7a6438', 'center', 800);
       });
     } else txt(c, 'jars — ?', x + 15, y + 96, 11.5, 'rgba(74,52,24,.65)', 'left', 400);
-    txt(c, s.found.rule ? '“unwatched”' : 'the rule — ?', x + w / 2, y + 116, 11.5, s.found.rule ? '#8a3a2a' : 'rgba(74,52,24,.65)', 'center', s.found.rule ? 800 : 400);
+    txt(c, s.found.rule ? '“unwatched”' : 'the rule — ?', x + w / 2, y + 112, 11.5, s.found.rule ? '#8a3a2a' : 'rgba(74,52,24,.65)', 'center', s.found.rule ? 800 : 400);
+    var ded = s.found.rule ? '→ turn mounts, then key' : s.found.jar1 ? '→ moths set the keypad' : s.found.owlTag ? '→ tags set the dials' : '→ count, then deduce';
+    txt(c, ded, x + w / 2, y + 123, 9.5, '#5a6b3a', 'center', 800, 0);
   }
   function itemIcon(c, id, x, y) {
     c.lineCap = 'round';
     if (id === 'needle') {
       c.strokeStyle = '#f5eed7'; c.lineWidth = 3.2;
-      c.beginPath(); c.moveTo(x - 14, y + 7); c.lineTo(x + 12, y - 7); c.stroke();
-      ell(c, x + 9, y - 5, 3.4, 2.2, '#f5eed7'); ell(c, x + 9, y - 5, 1.4, 1, '#4a3418');
+      c.beginPath(); c.moveTo(x - 11, y + 6); c.lineTo(x + 8, y - 6); c.stroke();
+      ell(c, x + 6, y - 4, 3, 2, '#f5eed7'); ell(c, x + 6, y - 4, 1.2, 0.9, '#4a3418');
+    } else if (id === 'awl') {
+      c.strokeStyle = '#b9c4c6'; c.lineWidth = 3.4; c.beginPath(); c.moveTo(x - 12, y + 8); c.lineTo(x + 13, y - 8); c.stroke();
+      c.strokeStyle = '#8a5a2a'; c.lineWidth = 6; c.beginPath(); c.moveTo(x - 14, y + 10); c.lineTo(x - 4, y + 3); c.stroke();
+    } else if (id === 'chalk') {
+      c.fillStyle = '#f2eee2'; rr(c, x - 13, y - 4, 26, 8, 3); c.fill();
+      c.fillStyle = 'rgba(255,255,255,.7)'; ell(c, x + 15, y + 5, 4, 2.4, 'rgba(255,255,255,.55)');
     } else { // brass / door key
       c.strokeStyle = id === 'doorKey' ? '#e3c078' : '#c9a24a'; c.lineWidth = 3.4;
       c.beginPath(); c.arc(x - 8, y, 6.5, 0, 7); c.stroke();
@@ -455,17 +480,17 @@
     // counts centre-top + lock status strip (clean state feedback)
     c.fillStyle = 'rgba(8,14,15,.72)'; rr(c, 366, 12, 300, 32, 8); c.fill();
     c.strokeStyle = 'rgba(201,162,90,.55)'; c.lineWidth = 1.4; rr(c, 366, 12, 300, 32, 8); c.stroke();
-    txt(c, '3 LOCKS · 11 CLUES · 4 DILEMMAS', 516, 29, 15.5, '#f0dfba', 'center', 800, 1);
+    txt(c, '3 LOCKS · 14 CLUES · 4 ENDINGS', 516, 29, 15.5, '#f0dfba', 'center', 800, 1);
     var locks = [['CABINET', s.cabinetOpen], ['HATCH', s.hatchOpen], ['DOOR', s.escaped]];
-    c.fillStyle = 'rgba(8,14,15,.72)'; rr(c, 386, 48, 260, 26, 8); c.fill();
-    c.strokeStyle = 'rgba(150,190,185,.45)'; c.lineWidth = 1.2; rr(c, 386, 48, 260, 26, 8); c.stroke();
+    c.fillStyle = 'rgba(8,14,15,.78)'; rr(c, 366, 48, 300, 26, 8); c.fill();
+    c.strokeStyle = 'rgba(150,190,185,.45)'; c.lineWidth = 1.2; rr(c, 366, 48, 300, 26, 8); c.stroke();
     locks.forEach(function (L, i) {
-      var lx = 432 + i * 86;
-      ell(c, lx - 34, 61, 5, 5, L[1] ? '#8fd07e' : 'rgba(225,215,190,.35)');
-      txt(c, L[0] + (L[1] ? ' OPEN' : ''), lx + 6, 61.5, 11.5, L[1] ? '#bfe6b8' : 'rgba(225,215,190,.85)', 'center', 800, 0);
+      var lx = 416 + i * 100;
+      ell(c, lx - 42, 61, 5, 5, L[1] ? '#8fd07e' : 'rgba(225,215,190,.35)');
+      txt(c, L[0] + (L[1] ? ' OPEN' : ''), lx + 4, 61.5, 11.5, L[1] ? '#bfe6b8' : 'rgba(225,215,190,.85)', 'center', 800, 0);
     });
     // jar-loss pips + clue count
-    txt(c, 'CLUES ' + s.clues + '/11', 700, 29, 15, '#cfe4dc', 'left', 800, 1);
+    txt(c, 'CLUES ' + s.clues + '/14', 700, 29, 15, '#cfe4dc', 'left', 800, 1);
     for (var i = 0; i < 3; i++) jar(c, 788 + i * 30, 10, 0.62, 0, i < s.cracked, i * 3);
     txt(c, s.cracked >= 3 ? 'FLOODED' : (3 - s.cracked) + ' JARS TO THE FLOOD', 788, 60, 11.5, s.cracked ? '#f0a49a' : 'rgba(225,215,190,.9)', 'left', 800, 1);
     // sound + pause (visible controls)
@@ -492,30 +517,30 @@
     // ONE clean footer: found-object slots | log line | wrong-code rule
     c.fillStyle = 'rgba(7,12,13,.92)'; rr(c, 14, 584, 996, 46, 9); c.fill();
     c.strokeStyle = 'rgba(201,162,90,.55)'; c.lineWidth = 1.4; rr(c, 14, 584, 996, 46, 9); c.stroke();
-    var slots = [['needle', 'NEEDLE'], ['brassKey', 'BRASS KEY'], ['doorKey', 'DOOR KEY']];
+    var slots = [['needle', 'NEEDLE'], ['awl', 'AWL'], ['brassKey', 'BRASS'], ['chalk', 'CHALK'], ['doorKey', 'DOOR KEY']];
     slots.forEach(function (sl, i) {
-      var sx = 24 + i * 104, have = s.items.includes(sl[0]);
+      var sx = 22 + i * 80, have = s.items.includes(sl[0]);
       c.fillStyle = have ? 'rgba(90,70,34,.85)' : 'rgba(255,255,255,.05)';
-      rr(c, sx, 591, 96, 32, 7); c.fill();
+      rr(c, sx, 591, 74, 32, 7); c.fill();
       c.strokeStyle = have ? '#c9a24a' : 'rgba(225,215,190,.22)'; c.lineWidth = 1.3;
-      rr(c, sx, 591, 96, 32, 7); c.stroke();
-      if (have) itemIcon(c, sl[0], sx + 24, 607);
-      else txt(c, '—', sx + 24, 607, 14, 'rgba(225,215,190,.3)', 'center', 700);
-      txt(c, sl[1], sx + 64, 608, 10.5, have ? '#f0dfba' : 'rgba(225,215,190,.38)', 'center', 800, 0);
+      rr(c, sx, 591, 74, 32, 7); c.stroke();
+      if (have) itemIcon(c, sl[0], sx + 15, 607);
+      else txt(c, '—', sx + 15, 607, 14, 'rgba(225,215,190,.3)', 'center', 700);
+      txt(c, sl[1], sx + 53, 608, 9, have ? '#f0dfba' : 'rgba(225,215,190,.38)', 'center', 800, 0);
     });
     var logTxt = ui.hintText || s.log;
-    txt(c, logTxt, 608, 608, logTxt.length > 84 ? 11 : logTxt.length > 68 ? 12.5 : 13.5, ui.hintText ? '#bfe6d8' : '#efe6cf', 'center', 400, 0);
+    txt(c, logTxt, 640, 608, logTxt.length > 62 ? 10.5 : logTxt.length > 50 ? 12 : 13, ui.hintText ? '#bfe6d8' : '#efe6cf', 'center', 400, 0);
     txt(c, 'WRONG CODE −1 JAR', 926, 608, 12, '#f0a49a', 'center', 800, 0);
     var ribbon = null;
-    if (s.hatchOpen && !s.escaped) ribbon = (s.eyesClosed.fox && s.eyesClosed.owl && s.eyesClosed.deer) ? 'UNWATCHED — TURN THE KEY' : 'LOCK 2 OPEN — COLD STORE';
-    else if (s.cabinetOpen && !s.escaped) ribbon = 'LOCK 1 OPEN — COUNT THE JARS';
+    if (s.hatchOpen && !s.escaped) ribbon = (s.eyesClosed.fox && s.eyesClosed.owl && s.eyesClosed.deer) ? '2 OF 3 OPEN — UNWATCHED, TURN KEY' : '2 OF 3 OPEN — COLD STORE';
+    else if (s.cabinetOpen && !s.escaped) ribbon = '1 OF 3 OPEN — COUNT THE JARS';
     if (ribbon && !s.flooded) {
       c.fillStyle = 'rgba(10,20,14,.88)'; rr(c, 512 - 196, 82, 392, 38, 9); c.fill();
       c.strokeStyle = '#8fd07e'; c.lineWidth = 1.8; rr(c, 512 - 196, 82, 392, 38, 9); c.stroke();
       txt(c, ribbon, 512, 102, 19, '#d8f2cf', 'center', 800, 1);
     }
-    if (s.escaped) banner(c, 'OUT BEFORE THE COUNT', 'Grade ' + root.GlassEye.grade(s) + ' · clues ' + s.clues + '/11 · jars cracked ' + s.cracked + '/3 — R to play again');
-    if (s.flooded) banner(c, 'THE ROOM FLOODS', 'Three jars cracked. Corvane will know. — R to try again');
+    if (s.escaped) banner(c, 'OUT BEFORE THE COUNT', 'ENDING ' + root.GlassEye.ending(s) + ' OF 4 — GRADE ' + root.GlassEye.grade(s) + ' · ' + s.clues + '/14 clues · ' + s.cracked + ' jars · ' + s.steps + ' steps — R again');
+    if (s.flooded) banner(c, 'THE ROOM FLOODS', 'ENDING 4 OF 4 · three jars cracked · clues ' + s.clues + '/14 · ' + s.steps + ' steps — R to try again');
     if (ui.paused) banner(c, 'PAUSED', 'The mounts wait. Press P to resume.');
   }
   function dilemmaCard(s) {
@@ -543,7 +568,7 @@
     owl(c, s, t); heron(c, s, t); bench(c, s, t); hatch(c, s, t); door(c, s, t);
     apprentice(c, s, t); vignette(c); hud(c, s, ui);
   }
-  // Clickable places in the room (also the hotspot count we claim: 18).
+  // Clickable places in the room (also the hotspot count we claim: 20).
   var HOTSPOTS = [
     { id: 'bench', x: 52, y: 400, w: 290, h: 120, label: 'search the workbench' },
     { id: 'foxTag', x: 128, y: 272, w: 140, h: 160, label: 'read the fox tag' },
@@ -562,6 +587,8 @@
     { id: 'door', x: 878, y: 106, w: 132, h: 410, label: 'the only door' },
     { id: 'window', x: 190, y: 90, w: 132, h: 210, label: 'the moon window' },
     { id: 'shelves', x: 636, y: 104, w: 232, h: 160, label: 'shelf jars' },
+    { id: 'ledger', x: 330, y: 104, w: 104, h: 132, label: 'read the ledger' },
+    { id: 'portrait', x: 20, y: 122, w: 92, h: 148, label: 'Corvane portrait' },
     { id: 'apprentice', x: 250, y: 380, w: 180, h: 240, label: 'you, and the lantern' },
   ];
   root.GlassEyeScene = { draw: draw, HOTSPOTS: HOTSPOTS, W: W, H: H };

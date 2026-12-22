@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>THE GLASS-EYE ROOM — 3 locks · 11 clues · 4 dilemmas · wrong code cracks 1 of 3 jars</title>
+<title>THE GLASS-EYE ROOM — 3 locks · 14 clues · 4 endings · 5 items · wrong code cracks 1 of 3 jars</title>
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -10,7 +10,7 @@
 <script src="game-state.js"></script>
 <script src="scene.js"></script>
 <script>
-// input-and-loop — clicks land on places in the room; keys: H hint (only
+// input-and-loop — clicks land on places in the room; keys: J journal/ledger, H hint (only
 // after a stall), F force hatch, P pause, M sound, R restart.
 (function () {
   'use strict';
@@ -61,7 +61,7 @@
       if (h.id === 'hatch') return { action: 'coldStore' };
       if (h.id === 'keypad') return { action: '__none', label: 'Use the numbered keys.' };
       if (h.id === 'window') return { action: '__none', label: 'Moonlight, and Corvane’s yard below. No way down.' };
-      if (h.id === 'shelves') return { action: '__none', label: 'Shelf jars. Whatever drowned in them, it was not moths.' };
+      if (h.id === 'shelves') return { action: 'shelves' };
       if (h.id === 'apprentice') return { action: '__none', label: 'You. Lantern steady. Hands steady-ish.' };
       return { action: h.id };
     }
@@ -93,6 +93,7 @@
       if (GlassEye.hintDue(state, nowMs())) ui.hintText = GlassEye.hint(state);
       else state.log = 'No hint yet — Corvane’s rule: struggle first, then think.';
     }
+    else if (k === 'j') { ui.hintText = 'Ledger: ' + (state.found.rule ? 'unwatched → turn mounts, then key' : state.found.jar1 ? 'moths counted → hatch keypad' : state.found.owlTag ? 'tag dots → cabinet dials' : 'count the tags, then deduce') + ' · clues ' + state.clues + '/14'; }
     else if (k === 'f') doAct('forceHatch');
     else if (/^[1-9]$/.test(k)) doAct('pin', parseInt(k, 10));
   });
