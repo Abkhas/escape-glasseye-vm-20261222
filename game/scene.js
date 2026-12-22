@@ -471,7 +471,7 @@
   function ledger(c, s) {
     // Deduction board: a pinned ledger on the wall. Rows prove themselves
     // only from found clues; gaps stay red "?". String links known rows.
-    var x = 274, y = 94, w = 190, h = 152;
+    var x = 288, y = 96, w = 164, h = 134;
     var board = root.GlassEye.deductions(s);
     c.save(); c.translate(x + w / 2, y + h / 2); c.rotate(-0.018); c.translate(-x - w / 2, -y - h / 2);
     c.fillStyle = 'rgba(0,0,0,.55)'; rr(c, x + 7, y + 9, w, h, 6); c.fill();
@@ -479,9 +479,9 @@
     c.fillStyle = grad(c, x, y, x, y + h, [[0, '#e0cda2'], [0.6, '#c6ae7e'], [1, '#a68c5e']]);
     rr(c, x + 7, y + 12, w - 14, h - 20, 4); c.fill();
     ell(c, x + w / 2, y + 9, 11, 7, '#8a6a34'); // clip
-    txt(c, 'DEDUCTIONS', x + w / 2, y + 24, 16, '#4a3418', 'center', 800, 2);
-    txt(c, board.known + ' OF ' + board.total + ' PROVEN', x + w / 2, y + 41, 10.5, '#7a5a28', 'center', 800, 1);
-    var rowY = function (i) { return y + 58 + i * 15.4; };
+    txt(c, 'DEDUCTIONS', x + w / 2, y + 21, 14, '#4a3418', 'center', 800, 2);
+    txt(c, board.known + ' OF ' + board.total + ' PROVEN', x + w / 2, y + 36, 10, '#7a5a28', 'center', 800, 1);
+    var rowY = function (i) { return y + 49 + i * 12.4; };
     c.strokeStyle = 'rgba(122,100,56,.45)'; c.lineWidth = 1.1;
     for (var i = 0; i < 6; i++) { c.beginPath(); c.moveTo(x + 14, rowY(i) + 9); c.lineTo(x + w - 14, rowY(i) + 9); c.stroke(); }
     // red string through proven rows (the chain, drawn not stated)
@@ -494,11 +494,11 @@
     board.rows.forEach(function (r, i) {
       var ry = rowY(i);
       ell(c, x + 24, ry, 4.2, 4.2, r.known ? '#8a2f24' : 'rgba(90,70,40,.55)'); // pin
-      txt(c, r.label, x + 36, ry, 13, '#4a3418', 'left', 800, 0);
+      txt(c, r.id === 'watchers' ? 'EYES' : r.label, x + 34, ry, 11.5, '#4a3418', 'left', 800, 0);
       if (r.id === 'watchers') {
         for (var e = 0; e < 3; e++) {
-          var ex = x + 116 + e * 19, turnedE = e < board.turned;
-          ell(c, ex, ry, 8, 5.5, turnedE ? 'rgba(90,80,60,.5)' : '#17110b');
+          var ex = x + 100 + e * 16, turnedE = e < board.turned;
+          ell(c, ex, ry, 6.8, 4.8, turnedE ? 'rgba(90,80,60,.5)' : '#17110b');
           if (!turnedE) ell(c, ex, ry, 2.6, 2.6, '#ffe9b0');
           else { c.strokeStyle = '#5a4a30'; c.lineWidth = 1.8; c.beginPath(); c.moveTo(ex - 6, ry); c.lineTo(ex + 6, ry); c.stroke(); }
         }
@@ -509,10 +509,11 @@
         txt(c, '\u2713 watched = shut', x + w - 14, ry, 11.5, '#2e6b34', 'right', 800);
       } else {
         var n = { fox: 4, owl: 2, heron: 9 }[r.id];
-        if (n) for (var d = 0; d < n; d++) ell(c, x + 104 + d * 8, ry, 3.2, 3.2, '#1c1206');
+        if (n) for (var d = 0; d < n; d++) ell(c, x + 88 + d * 7, ry, 2.9, 2.9, '#1c1206');
         else txt(c, '\u2713 moths counted', x + w - 14, ry, 11.5, '#2e6b34', 'right', 800);
       }
     });
+    txt(c, '1 SEARCH \u2192 2 PROVE \u2192 3 DIAL \u2192 4 TURN', x + w / 2, y + h - 9, 8.5, '#5a4020', 'center', 800, 0);
     c.restore();
   }
   function itemIcon(c, id, x, y) {
@@ -566,33 +567,40 @@
     // priced dilemma card (in-world tag, bottom-left) — decision + loss
     var card = dilemmaCard(s);
     if (card) {
-      c.fillStyle = 'rgba(16,11,6,.94)'; rr(c, 18, 510, 258, 62, 9); c.fill(); c.fillStyle = '#b8433a'; c.fillRect(18, 510, 6, 62);
-      c.strokeStyle = '#c9a24a'; c.lineWidth = 1.8; rr(c, 18, 510, 258, 62, 9); c.stroke();
-      txt(c, card[0], 34, 530, 14.5, '#f0dfba', 'left', 800, 1);
-      txt(c, card[1], 34, 555, 14.5, card[2] || '#f0a49a', 'left', 800, 1);
+      c.fillStyle = 'rgba(16,11,6,.94)'; rr(c, 18, 500, 258, 62, 9); c.fill(); c.fillStyle = '#b8433a'; c.fillRect(18, 500, 6, 62);
+      c.strokeStyle = '#c9a24a'; c.lineWidth = 1.8; rr(c, 18, 500, 258, 62, 9); c.stroke();
+      txt(c, card[0], 34, 520, 14.5, '#f0dfba', 'left', 800, 1);
+      txt(c, card[1], 34, 545, 14.5, card[2] || '#f0a49a', 'left', 800, 1);
     }
     // ONE clean footer: found-object slots | log line | wrong-code rule
     c.fillStyle = 'rgba(7,12,13,.92)'; rr(c, 14, 584, 996, 46, 9); c.fill();
     c.strokeStyle = 'rgba(201,162,90,.55)'; c.lineWidth = 1.4; rr(c, 14, 584, 996, 46, 9); c.stroke();
-    var slots = [['needle', 'NEEDLE'], ['awl', 'AWL'], ['brassKey', 'BRASS'], ['chalk', 'CHALK'], ['doorKey', 'DOOR KEY']];
+    // FOUND inventory: slots fill only when searched out of the room;
+    // empty slots stay dashed and labelled, sources tie items to clues.
+    c.fillStyle = 'rgba(20,14,6,.94)'; rr(c, 18, 566, 196, 20, 7); c.fill();
+    c.strokeStyle = '#c9a24a'; c.lineWidth = 1.4; rr(c, 18, 566, 196, 20, 7); c.stroke();
+    txt(c, 'FOUND IN THE ROOM  ' + s.items.length + '/5', 116, 577, 11, '#ffd9a0', 'center', 800, 1);
+    var slots = [['needle', 'NEEDLE', 'workbench'], ['awl', 'AWL', 'workbench'], ['brassKey', 'BRASS KEY', 'cabinet'], ['chalk', 'CHALK', 'cold store'], ['doorKey', 'DOOR KEY', 'cold store']];
     slots.forEach(function (sl, i) {
-      var sx = 22 + i * 80, have = s.items.includes(sl[0]);
-      c.fillStyle = have ? 'rgba(90,70,34,.85)' : 'rgba(255,255,255,.05)';
-      rr(c, sx, 591, 74, 32, 7); c.fill();
-      c.strokeStyle = have ? '#c9a24a' : 'rgba(225,215,190,.22)'; c.lineWidth = 1.3;
-      rr(c, sx, 591, 74, 32, 7); c.stroke();
-      if (have) itemIcon(c, sl[0], sx + 15, 607);
-      else txt(c, '—', sx + 15, 607, 14, 'rgba(225,215,190,.3)', 'center', 700);
-      txt(c, sl[1], sx + 54, 608, 8.5, have ? '#f0dfba' : 'rgba(225,215,190,.38)', 'center', 800, 0);
+      var sx = 22 + i * 86, have = s.items.includes(sl[0]);
+      c.fillStyle = have ? 'rgba(96,72,32,.92)' : 'rgba(255,255,255,.03)';
+      rr(c, sx, 590, 80, 34, 7); c.fill();
+      c.strokeStyle = have ? '#e3c078' : 'rgba(225,215,190,.4)'; c.lineWidth = have ? 1.8 : 1.3;
+      c.setLineDash(have ? [] : [5, 4]); rr(c, sx, 590, 80, 34, 7); c.stroke(); c.setLineDash([]);
+      if (have) { itemIcon(c, sl[0], sx + 16, 604); txt(c, sl[1], sx + 52, 600, 8.5, '#f6e7c2', 'center', 800, 0);
+        txt(c, '\u2713 ' + sl[2], sx + 52, 615, 7.5, '#bfe6b8', 'center', 700, 0); }
+      else { txt(c, '?', sx + 16, 607, 15, 'rgba(225,215,190,.45)', 'center', 800);
+        txt(c, sl[1], sx + 52, 600, 8.5, 'rgba(225,215,190,.5)', 'center', 800, 0);
+        txt(c, 'not found', sx + 52, 615, 7.5, 'rgba(240,164,154,.75)', 'center', 700, 0); }
     });
     var logTxt = ui.hintText || s.log;
     var logCol = ui.hintText ? '#bfe6d8' : '#efe6cf';
-    if (logTxt.length <= 46) txt(c, logTxt, 648, 608, 14, logCol, 'center', 400, 0);
+    if (logTxt.length <= 46) txt(c, logTxt, 676, 608, 14, logCol, 'center', 400, 0);
     else { // two centred lines in the footer gap, clear of WRONG CODE
       var words = logTxt.split(' '), line1 = '', line2 = '';
       words.forEach(function (wd) { if ((line1 + ' ' + wd).trim().length <= 44 && !line2) line1 = (line1 + ' ' + wd).trim(); else line2 = (line2 + ' ' + wd).trim(); });
-      txt(c, line1, 648, 599, 12.5, logCol, 'center', 400, 0);
-      txt(c, line2, 648, 617, 12.5, logCol, 'center', 400, 0);
+      txt(c, line1, 676, 599, 12.5, logCol, 'center', 400, 0);
+      txt(c, line2, 676, 617, 12.5, logCol, 'center', 400, 0);
     }
     txt(c, 'WRONG CODE \u22121 JAR', 862, 608, 12.5, '#f0a49a', 'center', 800, 0);
     [['♪', ui.sound ? 'ON' : 'OFF', 934], ['❚❚', ui.paused ? 'GO' : 'HOLD', 976]].forEach(function (b) {
