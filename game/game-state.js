@@ -55,7 +55,7 @@
         else { clue(s, 'owlTag'); crack(s, 'You tear the seam open by hand.'); s.log += ' Inside the stuffing: a tag with two dots.'; }
         progress(s, now); break;
       case 'portrait': clue(s, 'portrait'); s.log = 'Corvane\'s portrait. The painted eyes follow the lantern. He counts at dawn.'; progress(s, now); break;
-      case 'ledger': clue(s, 'ledger'); s.log = 'The ledger records what you work out — dots and deductions, never answers.'; progress(s, now); break;
+      case 'ledger': clue(s, 'ledger'); s.log = 'The deduction board records what you prove — dots, moths, watchers. Never answers.'; progress(s, now); break;
       case 'shelves': clue(s, 'shelves'); s.log = 'Shelf jars. Whatever drowned in them, it was not moths. A decoy row.'; progress(s, now); break;
       case 'dial': // arg = dial index; cycles 0-9
         if (s.cabinetOpen) { s.log = 'The cabinet stands open.'; break; }
@@ -71,7 +71,7 @@
       case 'jars': // count moths (clues 5-8, one per jar, found together by looking)
         if (!s.cabinetOpen) { s.log = 'Jars behind cabinet glass. Their contents are murk from here.'; break; }
         ['jar1', 'jar2', 'jar3', 'jar4'].forEach(function (id) { clue(s, id); });
-        s.log = 'Moths, drowned and counted by lantern light — jar by jar, into the ledger.';
+        s.log = 'Moths, drowned and counted by lantern light — jar by jar, onto the deduction board.';
         progress(s, now); break;
       case 'pin': // arg = digit; hatch keypad is a place in the room (floor hatch)
         if (s.hatchOpen) { s.log = 'The hatch gapes open on cold air.'; break; }
@@ -130,6 +130,21 @@
     if (watching.length) return 'Hint: nothing leaves watched. Turn every mount to the wall.';
     return 'Hint: now the door.';
   }
+  // Deduction board state: every row the ledger can prove, and the gaps.
+  // Rows fill only from real clues; the rule row and watcher row make the
+  // one-rule mechanic a visible state, not a line of flavour text.
+  function deductions(s) {
+    var turned = ['fox', 'owl', 'deer'].filter(function (k) { return s.eyesClosed[k]; }).length;
+    var rows = [
+      { id: 'fox', label: 'FOX', known: !!s.found.foxTag, detail: '4 dots' },
+      { id: 'owl', label: 'OWL', known: !!s.found.owlTag, detail: '2 dots' },
+      { id: 'heron', label: 'HERON', known: !!s.found.heronTag, detail: '9 dots' },
+      { id: 'jars', label: 'JARS', known: !!s.found.jar1, detail: 'moths 3-1-4-2' },
+      { id: 'rule', label: 'RULE', known: !!s.found.rule, detail: 'nothing leaves watched' },
+      { id: 'watchers', label: 'WATCHERS', known: turned === 3, detail: turned + '/3 turned' },
+    ];
+    return { rows: rows, known: rows.filter(function (r) { return r.known; }).length, total: rows.length, turned: turned };
+  }
   function ending(s) { // 4 real endings: A/B/C out by jars cracked, flood
     if (s.flooded) return 4;
     if (!s.escaped) return 0;
@@ -158,7 +173,7 @@
     if (n >= 4) act(s, 'door', null, 0);
     return s;
   }
-  var api = { newGame: newGame, act: act, hint: hint, hintDue: hintDue, grade: grade, ending: ending, preset: preset,
+  var api = { newGame: newGame, act: act, hint: hint, hintDue: hintDue, deductions: deductions, grade: grade, ending: ending, preset: preset,
               CABINET_CODE: CABINET_CODE, HATCH_CODE: HATCH_CODE, MAX_CRACKED: MAX_CRACKED, HINT_AFTER_MS: HINT_AFTER_MS };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   root.GlassEye = api;

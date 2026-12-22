@@ -235,7 +235,7 @@
     c.strokeStyle = '#7d5628'; c.lineWidth = 3; rr(c, x, y, w, h, 8); c.stroke();
     c.fillStyle = 'rgba(255,205,140,.16)'; c.fillRect(x + 6, y + 3, w - 12, 4);
     grain(c, x + 6, y + 168, w - 12, 66, 9, 'rgba(0,0,0,.22)'); grain(c, x + 6, y + 30, w - 12, 130, 5, 'rgba(255,200,130,.05)');
-    if (s.cabinetOpen) { c.fillStyle = 'rgba(24,52,28,.94)'; rr(c, x + w / 2 - 82, y - 16, 164, 30, 8); c.fill(); c.strokeStyle = '#8fd07e'; c.lineWidth = 1.8; rr(c, x + w / 2 - 82, y - 16, 164, 30, 8); c.stroke(); ell(c, x + w / 2 - 66, y - 1, 5, 5, '#8fd07e'); txt(c, 'CABINET OPEN', x + w / 2 + 8, y, 16, '#d8f2cf', 'center', 800, 1); }
+    if (s.cabinetOpen) { c.fillStyle = 'rgba(24,52,28,.94)'; rr(c, x + w / 2 - 46, y - 16, 164, 30, 8); c.fill(); c.strokeStyle = '#8fd07e'; c.lineWidth = 1.8; rr(c, x + w / 2 - 46, y - 16, 164, 30, 8); c.stroke(); ell(c, x + w / 2 - 30, y - 1, 5, 5, '#8fd07e'); txt(c, 'CABINET OPEN', x + w / 2 + 44, y, 16, '#d8f2cf', 'center', 800, 1); }
     // brass eye medallion on the pediment — the room's mark, no label
     ell(c, x + w / 2, y + 19, 30, 13, '#17100a'); ell(c, x + w / 2, y + 19, 26, 10.5, '#8a6a34');
     ell(c, x + w / 2, y + 19, 9, 9, '#0d0a06'); ell(c, x + w / 2 + 3, y + 16, 3, 3, 'rgba(255,240,200,.95)');
@@ -469,32 +469,50 @@
 
   // ---- ledger: discoveries recorded in-room, worked not stated ---------
   function ledger(c, s) {
-    var x = 298, y = 84, w = 162, h = 150;
-    c.save(); c.translate(x + w / 2, y + h / 2); c.rotate(-0.021); c.translate(-x - w / 2, -y - h / 2);
-    c.fillStyle = 'rgba(0,0,0,.5)'; rr(c, x + 6, y + 8, w, h, 6); c.fill();
-    c.fillStyle = '#3a2817'; rr(c, x, y, w, h, 6); c.fill();
-    c.fillStyle = grad(c, x, y, x, y + h, [[0, '#d8c69c'], [0.6, '#bfa87c'], [1, '#9d865c']]);
+    // Deduction board: a pinned ledger on the wall. Rows prove themselves
+    // only from found clues; gaps stay red "?". String links known rows.
+    var x = 274, y = 94, w = 190, h = 152;
+    var board = root.GlassEye.deductions(s);
+    c.save(); c.translate(x + w / 2, y + h / 2); c.rotate(-0.018); c.translate(-x - w / 2, -y - h / 2);
+    c.fillStyle = 'rgba(0,0,0,.55)'; rr(c, x + 7, y + 9, w, h, 6); c.fill();
+    c.fillStyle = '#2e1f10'; rr(c, x, y, w, h, 6); c.fill();
+    c.fillStyle = grad(c, x, y, x, y + h, [[0, '#e0cda2'], [0.6, '#c6ae7e'], [1, '#a68c5e']]);
     rr(c, x + 7, y + 12, w - 14, h - 20, 4); c.fill();
-    ell(c, x + w / 2, y + 9, 10, 7, '#8a6a34'); // clip
-    txt(c, 'LEDGER', x + w / 2, y + 30, 17, '#4a3418', 'center', 800, 3);
-    c.strokeStyle = 'rgba(122,100,56,.5)'; c.lineWidth = 1.2;
-    [50, 74, 98, 122].forEach(function (ly) { c.beginPath(); c.moveTo(x + 14, y + ly); c.lineTo(x + w - 14, y + ly); c.stroke(); });
-    function dotsRow(label, n, row, known) {
-      var ry = y + 62 + row * 24;
-      txt(c, label, x + 16, ry, 14, '#4a3418', 'left', 800, 1);
-      if (!known) { txt(c, '?', x + w - 24, ry, 17, '#8a3a2a', 'center', 800); return; }
-      for (var d = 0; d < n; d++) ell(c, x + 70 + d * 7.4, ry, 3.4, 3.4, '#1c1206');
+    ell(c, x + w / 2, y + 9, 11, 7, '#8a6a34'); // clip
+    txt(c, 'DEDUCTIONS', x + w / 2, y + 24, 16, '#4a3418', 'center', 800, 2);
+    txt(c, board.known + ' OF ' + board.total + ' PROVEN', x + w / 2, y + 41, 10.5, '#7a5a28', 'center', 800, 1);
+    var rowY = function (i) { return y + 58 + i * 15.4; };
+    c.strokeStyle = 'rgba(122,100,56,.45)'; c.lineWidth = 1.1;
+    for (var i = 0; i < 6; i++) { c.beginPath(); c.moveTo(x + 14, rowY(i) + 9); c.lineTo(x + w - 14, rowY(i) + 9); c.stroke(); }
+    // red string through proven rows (the chain, drawn not stated)
+    var knownIdx = board.rows.map(function (r, i) { return r.known ? i : -1; }).filter(function (i) { return i >= 0; });
+    if (knownIdx.length > 1) {
+      c.strokeStyle = 'rgba(150,44,34,.75)'; c.lineWidth = 1.8; c.beginPath();
+      knownIdx.forEach(function (i, k) { var px = x + 24, py = rowY(i); k ? c.lineTo(px, py) : c.moveTo(px, py); });
+      c.stroke();
     }
-    poly(c, [[x + 7, y + 12], [x + w - 7, y + 12], [x + w - 7, y + 58], [x + 7, y + 92]], 'rgba(70,90,88,.20)'); // fogged top, legible below
-    dotsRow('FOX', 4, 0, s.found.foxTag);
-    dotsRow('OWL', 2, 1, s.found.owlTag);
-    dotsRow('HERON', 9, 2, s.found.heronTag);
-    if (s.found.jar1) {
-      txt(c, 'JARS', x + 16, y + 135, 14, '#4a3418', 'left', 800, 1);
-      [3, 1, 4, 2].forEach(function (m, j) {
-        for (var d = 0; d < m; d++) ell(c, x + 72 + j * 21 + (d % 2) * 7, y + 130 + Math.floor(d / 2) * 8, 2.8, 2.8, '#5a6b3a');
-      });
-    } else txt(c, 'JARS  ?', x + 16, y + 135, 14, 'rgba(74,52,24,.7)', 'left', 800, 1);
+    board.rows.forEach(function (r, i) {
+      var ry = rowY(i);
+      ell(c, x + 24, ry, 4.2, 4.2, r.known ? '#8a2f24' : 'rgba(90,70,40,.55)'); // pin
+      txt(c, r.label, x + 36, ry, 13, '#4a3418', 'left', 800, 0);
+      if (r.id === 'watchers') {
+        for (var e = 0; e < 3; e++) {
+          var ex = x + 116 + e * 19, turnedE = e < board.turned;
+          ell(c, ex, ry, 8, 5.5, turnedE ? 'rgba(90,80,60,.5)' : '#17110b');
+          if (!turnedE) ell(c, ex, ry, 2.6, 2.6, '#ffe9b0');
+          else { c.strokeStyle = '#5a4a30'; c.lineWidth = 1.8; c.beginPath(); c.moveTo(ex - 6, ry); c.lineTo(ex + 6, ry); c.stroke(); }
+        }
+        txt(c, board.turned + '/3', x + w - 16, ry, 12, board.turned === 3 ? '#2e6b34' : '#8a3a2a', 'right', 800);
+      } else if (!r.known) {
+        txt(c, '?', x + w - 22, ry, 16, '#8a3a2a', 'center', 800);
+      } else if (r.id === 'rule') {
+        txt(c, '\u2713 watched = shut', x + w - 14, ry, 11.5, '#2e6b34', 'right', 800);
+      } else {
+        var n = { fox: 4, owl: 2, heron: 9 }[r.id];
+        if (n) for (var d = 0; d < n; d++) ell(c, x + 104 + d * 8, ry, 3.2, 3.2, '#1c1206');
+        else txt(c, '\u2713 moths counted', x + w - 14, ry, 11.5, '#2e6b34', 'right', 800);
+      }
+    });
     c.restore();
   }
   function itemIcon(c, id, x, y) {
@@ -518,18 +536,18 @@
   // ---- HUD (small) ---------------------------------------------------------
   function hud(c, s, ui) {
     // title block top-left over side wall; the parlour rule stated up front
-    txt(c, 'THE GLASS-EYE ROOM', 22, 27, 25.5, '#f6e7c2', 'left', 800, 1);
-    txt(c, 'EVERY EYE WATCHES.', 24, 60, 21, '#ffb45e', 'left', 800, 1);
+    txt(c, 'THE GLASS-EYE ROOM', 22, 27, 22.5, '#f6e7c2', 'left', 800, 1);
+    txt(c, 'NOTHING LEAVES WATCHED.', 24, 60, 19.5, '#ffb45e', 'left', 800, 0);
     c.fillStyle = 'rgba(201,162,90,.75)'; c.fillRect(24, 76, 238, 2);
     // counts centre-top + lock status strip (clean state feedback)
-    c.fillStyle = 'rgba(6,10,11,.9)'; rr(c, 362, 6, 308, 46, 9); c.fill();
-    c.strokeStyle = '#ffb45e'; c.lineWidth = 2.2; rr(c, 362, 6, 308, 46, 9); c.stroke();
-    [['3', 'LOCKS', 414], ['14', 'CLUES', 516], ['4', 'ENDINGS', 618]].forEach(function (seg) {
+    c.fillStyle = 'rgba(6,10,11,.9)'; rr(c, 330, 6, 372, 46, 9); c.fill();
+    c.strokeStyle = '#ffb45e'; c.lineWidth = 2.2; rr(c, 330, 6, 372, 46, 9); c.stroke();
+    [['3', 'LOCKS', 378], [s.clues + '/14', 'CLUES', 472], ['4', 'ENDINGS', 562], [String(s.steps), 'STEPS', 652]].forEach(function (seg) {
       txt(c, seg[0], seg[2], 20, 28, '#ffb45e', 'center', 800, 0);
       txt(c, seg[1], seg[2], 42, 11, '#f6e7c2', 'center', 800, 2);
     });
     c.strokeStyle = 'rgba(255,180,94,.4)'; c.lineWidth = 1.2;
-    [465, 567].forEach(function (dx) { c.beginPath(); c.moveTo(dx, 14); c.lineTo(dx, 44); c.stroke(); });
+    [425, 518, 608].forEach(function (dx) { c.beginPath(); c.moveTo(dx, 14); c.lineTo(dx, 44); c.stroke(); });
     // jar-loss pips + clue count
     for (var i = 0; i < 3; i++) jar(c, 812 + i * 30, 8, 0.66, 0, i < s.cracked, i * 3);
     txt(c, s.cracked >= 3 ? 'FLOODED' : s.cracked ? s.cracked + ' CRACKED' : '', 714, 35, 13, s.cracked ? '#f0a49a' : 'rgba(225,215,190,.92)', 'left', 800, 1);
@@ -541,11 +559,10 @@
     c.fillStyle = 'rgba(8,14,15,.72)'; rr(c, 26, 96, 132, 28, 8); c.fill();
     c.strokeStyle = 'rgba(150,190,185,.5)'; c.lineWidth = 1.2; rr(c, 26, 96, 132, 28, 8); c.stroke();
     txt(c, 'DAWN IN ' + dawnTxt, 92, 111, 13, '#ffd9a0', 'center', 800, 1);
-    if (ui.hint) { // hint appears only after a real stall, never as a countdown
-      c.fillStyle = 'rgba(20,40,34,.92)'; rr(c, 166, 96, 150, 28, 8); c.fill();
-      c.strokeStyle = '#8fd07e'; c.lineWidth = 1.4; rr(c, 166, 96, 150, 28, 8); c.stroke();
-      txt(c, 'HINT READY (H)', 241, 111, 13, '#d8f2cf', 'center', 800, 1);
-    }
+    // hint state always on show: it SLEEPS until a 75s stall wakes it
+    c.fillStyle = ui.hint ? 'rgba(20,40,34,.94)' : 'rgba(8,14,15,.78)'; rr(c, 710, 58, 154, 27, 8); c.fill();
+    c.strokeStyle = ui.hint ? '#8fd07e' : 'rgba(150,190,185,.55)'; c.lineWidth = 1.4; rr(c, 710, 58, 154, 27, 8); c.stroke();
+    txt(c, ui.hint ? 'HINT AWAKE (H)' : 'HINT SLEEPS \u00b7 stall wakes', 787, 72, 11, ui.hint ? '#d8f2cf' : '#cfe3de', 'center', 800, 0);
     // priced dilemma card (in-world tag, bottom-left) — decision + loss
     var card = dilemmaCard(s);
     if (card) {
@@ -585,13 +602,13 @@
       txt(c, b[1], b[2] + 17, 617, 7.5, 'rgba(225,215,190,.85)', 'center', 700);
     });
     var ribbon = null;
-    if (s.hatchOpen && !s.escaped) ribbon = (s.eyesClosed.fox && s.eyesClosed.owl && s.eyesClosed.deer) ? '2 OF 3 OPEN — UNWATCHED' : '2 OF 3 OPEN — COLD STORE';
-    else if (s.cabinetOpen && !s.escaped) ribbon = '1 OF 3 OPEN — CABINET';
+    if (s.hatchOpen && !s.escaped) ribbon = (s.eyesClosed.fox && s.eyesClosed.owl && s.eyesClosed.deer) ? 'LOCK 2 OPEN \u00b7 ALL EYES TURNED' : 'LOCK 2 OPEN \u00b7 COLD STORE';
+    else if (s.cabinetOpen && !s.escaped) ribbon = 'LOCK 1 OPEN \u00b7 4 JARS COUNTED';
     if (ribbon && !s.flooded) {
-      c.fillStyle = 'rgba(10,20,14,.94)'; rr(c, 362, 56, 308, 34, 9); c.fill();
-      c.strokeStyle = '#8fd07e'; c.lineWidth = 2.2; rr(c, 362, 56, 308, 34, 9); c.stroke();
-      ell(c, 386, 73, 6, 6, '#8fd07e');
-      txt(c, ribbon, 524, 74, 17, '#d8f2cf', 'center', 800, 1);
+      c.fillStyle = 'rgba(10,20,14,.94)'; rr(c, 330, 56, 372, 34, 9); c.fill();
+      c.strokeStyle = '#8fd07e'; c.lineWidth = 2.2; rr(c, 330, 56, 372, 34, 9); c.stroke();
+      ell(c, 352, 73, 6, 6, '#8fd07e');
+      txt(c, ribbon, 522, 74, 18, '#d8f2cf', 'center', 800, 0);
     }
     if (s.escaped) banner(c, 'OUT BEFORE THE COUNT', 'ENDING ' + root.GlassEye.ending(s) + ' OF 4 — GRADE ' + root.GlassEye.grade(s) + ' · ' + s.clues + '/14 clues · ' + s.cracked + ' jars · ' + s.steps + ' steps — R again');
     if (s.flooded) banner(c, 'THE ROOM FLOODS', 'ENDING 4 OF 4 · three jars cracked · clues ' + s.clues + '/14 · ' + s.steps + ' steps — R to try again');

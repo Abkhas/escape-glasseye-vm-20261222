@@ -50,5 +50,11 @@ eq('preset4 escaped clean', [G.preset(4).escaped, G.preset(4).cracked, G.preset(
 // Locked things explain, never silently succeed
 s = G.newGame(); G.act(s, 'coldStore', null, 0); eq('sealed hatch no key', s.items.length, 0);
 G.act(s, 'door', null, 0); eq('no key no crack', s.cracked, 0);
+// Deduction board rows fill only from real clues
+s = G.preset(1); eq('board cover known', [G.deductions(s).known, G.deductions(s).total], [2, 6]);
+eq('board owl gap', G.deductions(s).rows[1].known, false);
+s = G.preset(3); eq('board shot3 known', G.deductions(s).known, 6);
+eq('board watchers turned', G.deductions(s).turned, 3);
+s = G.newGame(); eq('board fresh empty', G.deductions(s).known, 0);
 console.log(`test-state: ${pass} pass, ${fail} fail`);
 process.exit(fail ? 1 : 0);

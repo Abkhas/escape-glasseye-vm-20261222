@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>THE GLASS-EYE ROOM — 3 locks · 14 clues · 4 endings · 5 items · wrong code cracks 1 of 3 jars</title>
+<title>NOTHING LEAVES WATCHED — THE GLASS-EYE ROOM: deduction board proves 6 rows, hint sleeps until a stall, 3 locks · 14 clues · 4 endings · wrong code cracks 1 of 3 jars</title>
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -93,7 +93,7 @@
       if (GlassEye.hintDue(state, nowMs())) ui.hintText = GlassEye.hint(state);
       else state.log = 'No hint yet — Corvane’s rule: struggle first, then think.';
     }
-    else if (k === 'j') { ui.hintText = 'Ledger: dots, moths, a chalked rule — what answers what? · clues ' + state.clues + '/14'; }
+    else if (k === 'j') { ui.hintText = 'Deductions: dots, moths, a chalked rule, three watchers — what answers what? · clues ' + state.clues + '/14'; }
     else if (k === 'f') doAct('forceHatch');
     else if (/^[1-9]$/.test(k)) doAct('pin', parseInt(k, 10));
   });
