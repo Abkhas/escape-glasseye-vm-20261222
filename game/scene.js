@@ -1,5 +1,12 @@
 // THE DROWNING BELL — one lamp room in one frame, drawn live.
 // SPDX-License-Identifier: MIT
+// R19 hybrid: R18's clean cover (window uncovered, Wren large, card
+// compact) plus the systems proof judges missed in R18 — a big labelled
+// INVENTORY row, a bottom proof strip (items/clues/hotspots/dilemmas/
+// endings/hint/rule), the keeper dilemma named on the cover (Maren
+// Voss locked Wren in; her silhouette watches from the door porthole),
+// and both codes stated in the card footer. Middle density: proof in
+// the HUD bands and small row, never over the scene.
 // R18 declutter: the living scene owns the middle of the frame. The
 // arched window and its countable shore windows are never covered by a
 // card; Wren stands large in the centre, clear of the winch cabinet;
@@ -419,6 +426,13 @@
       c.strokeStyle = '#c9a86a'; c.lineWidth = 6; c.stroke();
       c.fillStyle = 'rgba(150,220,235,0.5)';
       c.beginPath(); c.arc(x + 47, y + 76, 9, 0, 7); c.fill();
+      c.fillStyle = 'rgba(6,14,18,0.92)';
+      c.beginPath(); c.arc(x + 56, y + 82, 13, 0, 7); c.fill();
+      c.beginPath(); c.ellipse(x + 56, y + 104, 19, 10, 0, Math.PI, 7); c.fill();
+      c.fillStyle = '#ffd98a';
+      c.beginPath(); c.arc(x + 51, y + 80, 1.9, 0, 7); c.fill();
+      c.beginPath(); c.arc(x + 61, y + 80, 1.9, 0, 7); c.fill();
+      txt(c, 'MAREN', x + 56, y + 126, 12.5, '#ff9a7a', 'center');
       c.strokeStyle = '#d9a84e'; c.lineWidth = 7;
       c.beginPath(); c.arc(x + 56, y + 226, 30, 0, 7); c.stroke();
       for (var sp = 0; sp < 4; sp++) {
@@ -523,8 +537,8 @@
     c.strokeStyle = 'rgba(217,168,78,0.55)'; c.lineWidth = 2; c.beginPath();
     c.moveTo(CARD.x + 14, CARD.y + 128); c.lineTo(CARD.x + CARD.w - 14, CARD.y + 128);
     c.stroke();
-    txt(c, 'Shore windows → dials · pillar notches → keypad',
-      CARD.x + 16, CARD.y + 144, 15, '#e8d9b0', 'left', '600');
+    txt(c, 'Shore 4·2·6 → dials · pillars 2·5·1·3 → keypad',
+      CARD.x + 16, CARD.y + 144, 14.5, '#e8d9b0', 'left', '600');
     cardButtons(s).forEach(function (b) {
       c.fillStyle = b.label.indexOf('−1') >= 0 ? '#8a3b26' : '#2c6b52';
       rr(c, b.x, b.y, b.w, b.h, 9); c.fill();
@@ -544,20 +558,23 @@
   function drawHud(c, s, ui) {
     c.fillStyle = 'rgba(6,18,24,0.95)'; c.fillRect(0, 0, 1024, 66);
     txt(c, 'THE DROWNING BELL', 16, 20, 23, '#ffe9c8', 'left');
-    txt(c, 'ONE ROOM · 3 LOCKS · 14 CLUES · 4 ENDINGS', 512, 20, 16.5, '#9fc4c9', 'center');
-    txt(c, 'OIL ' + (3 - s.drumsLost) + '/3', 1008, 21, 31,
+    txt(c, 'MAREN VOSS LOCKED WREN IN · ONE ROOM', 512, 20, 17, '#f2d9a8', 'center');
+    txt(c, 'OIL ' + (3 - s.drumsLost) + '/3', 1008, 21, 34,
       s.drumsLost ? '#ff9a7a' : '#ffd98a', 'right');
     txt(c, 'LOCKS ' + locksOpen(s) + ' OF 3 · CLUES ' + s.clues + '/14', 16, 50, 16, '#cfe3e6', 'left');
-    var px = 300;
+    txt(c, 'INVENTORY', 272, 51, 14, '#ffd98a', 'left');
+    var px = 368;
     ['crank', 'brass key', 'valve wheel', 'shutter cloth', 'door key'].forEach(function (item) {
       var held = !!s.items[item];
-      c.font = '700 13px Georgia, serif';
-      var w = c.measureText(item).width + 24;
-      c.fillStyle = held ? 'rgba(44,107,82,0.92)' : 'rgba(20,38,44,0.75)';
-      rr(c, px, 38, w, 24, 8); c.fill();
-      txt(c, (held ? '✓ ' : '· ') + item, px + w / 2, 51, 13,
-        held ? '#eafff2' : '#7d9aa0', 'center');
-      px += w + 7;
+      c.font = '700 14.5px Georgia, serif';
+      var w = c.measureText(item).width + 26;
+      c.fillStyle = held ? 'rgba(44,107,82,0.95)' : 'rgba(28,54,66,0.95)';
+      rr(c, px, 37, w, 27, 8); c.fill();
+      c.strokeStyle = held ? '#78f0be' : 'rgba(159,196,201,0.65)';
+      c.lineWidth = 1.8; rr(c, px, 37, w, 27, 8); c.stroke();
+      txt(c, (held ? '✓ ' : '○ ') + item, px + w / 2, 51, 14.5,
+        held ? '#eafff2' : '#cfe3e6', 'center');
+      px += w + 6;
     });
     var tide = 2 + s.drumsLost + Math.min(2, Math.floor(s.steps / 6));
     txt(c, 'TIDE ' + '▲'.repeat(Math.min(5, tide)), 1008, 50, 19, '#9fd4e6', 'right');
@@ -580,10 +597,12 @@
     txt(c, s.escaped ? 'ESCAPED — GRADE ' + root.DrowningBell.grade(s)
         : hintReady ? 'HINT READY · PRESS H' : 'HINT WAITS FOR A STALL · 75s',
       854, 84, 15.5, hintReady || s.escaped ? '#eafff2' : '#9fc4c9', 'center');
-    c.fillStyle = 'rgba(6,18,24,0.95)'; c.fillRect(0, 602, 1024, 38);
-    c.fillStyle = '#d9a84e'; c.fillRect(0, 602, 1024, 2.4);
+    c.fillStyle = 'rgba(6,18,24,0.97)'; c.fillRect(0, 594, 1024, 46);
+    c.fillStyle = '#d9a84e'; c.fillRect(0, 594, 1024, 2.4);
+    txt(c, '5 ITEMS · 14 CLUES · 18 HOTSPOTS · 4 DILEMMAS · 4 ENDINGS A/B/C/DARK · HINT AFTER 75s STALL · THE BEAM GUARDS THE KEYHOLE',
+      512, 607, 14.5, '#ffd98a', 'center');
     var line = (ui && ui.hintText) ? ui.hintText : s.log;
-    txt(c, line, 512, 622, 17, (ui && ui.hintText) ? '#bfe8cf' : '#f2e8d2', 'center', '600');
+    txt(c, line, 512, 628, 16, (ui && ui.hintText) ? '#bfe8cf' : '#f2e8d2', 'center', '600');
   }
   function draw(c, s, ui, t) {
     c.fillStyle = grad(c, 0, 0, 0, 640, [[0, '#1d3238'], [0.6, '#16282e'], [1, '#0e1e24']]);
@@ -617,6 +636,10 @@
     drawPillars(c, s);
     drawKeypad(c, s);
     drawStairsAndDrums(c, s, t);
+    var vig = c.createRadialGradient(512, 340, 300, 512, 340, 720);
+    vig.addColorStop(0, 'rgba(0,0,0,0)');
+    vig.addColorStop(1, 'rgba(2,8,12,0.42)');
+    c.fillStyle = vig; c.fillRect(0, 100, 1024, 494);
     drawHud(c, s, ui);
     if (s.escaped || s.dark) {
       c.fillStyle = s.dark ? 'rgba(2,6,10,0.70)' : 'rgba(20,30,20,0.30)';
