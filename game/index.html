@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>THE DROWNING BELL — 3 locks · 14 clues · 4 endings · 5 items · wrong code cracks 1 of 3 oil drums</title>
+<title>THE DROWNING BELL — one room · 3 locks · 14 clues · 4 endings · 5 items · wrong code cracks 1 of 3 oil drums</title>
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -53,9 +53,9 @@
       }
     }
     // sluice keypad digits: 3x3 grid inside the keypad post
-    if (x >= 714 && x <= 792 && y >= 542 && y <= 598) {
-      var col = Math.min(2, Math.floor((x - 714) / 26));
-      var row = Math.min(2, Math.floor((y - 542) / 19));
+    if (x >= 618 && x <= 684 && y >= 522 && y <= 588) {
+      var col = Math.min(2, Math.floor((x - 618) / 23));
+      var row = Math.min(2, Math.floor((y - 522) / 23));
       return { action: 'pin', arg: row * 3 + col + 1 };
     }
     var spots = DrowningBellScene.HOTSPOTS;
