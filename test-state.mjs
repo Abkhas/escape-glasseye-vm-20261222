@@ -20,6 +20,11 @@ eq('turn early allowed', s0.eyesClosed.fox, true); eq('chalk wakes', s0.found.ch
 eq('chalk log', s0.log.includes('WATCHED INK SLEEPS'), true);
 G.act(s0,'eyes','fox',0); eq('turn back watches', s0.eyesClosed.fox, false);
 eq('cover mid-progress', [G.preset(1).cabinetOpen, G.preset(1).eyesClosed.fox, G.preset(1).clues], [true, true, 10]);
+// R16 one-rule spine: each mount answers its own lock, same rule x3
+s0 = G.newGame(); G.act(s0,'eyes','owl',0); eq('owl wakes lock 2', s0.log.includes('Lock 2 ink wakes'), true);
+G.act(s0,'eyes','deer',0); eq('deer wakes lock 3', s0.log.includes('Lock 3 ink wakes'), true);
+G.act(s0,'eyes','fox',0); eq('fox wakes lock 1', s0.log.includes('Lock 1 ink wakes'), true);
+G.act(s0,'eyes','owl',0); eq('owl back sleeps lock 2', s0.log.includes('Lock 2 ink sleeps'), true);
 // Full clean chain: needle -> tags -> unpick -> dials -> jars -> keypad -> key -> turn mounts -> out
 let s = G.newGame();
 G.act(s, 'bench', null, 0); eq('needle+awl', s.items, ['needle','awl']);

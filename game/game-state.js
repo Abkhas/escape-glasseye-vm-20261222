@@ -5,7 +5,8 @@
   'use strict';
   // The chain, in order. Nothing on screen states an answer: stitch-dots on
   // specimen tags give the cabinet dials, moths drowned in jars give the
-  // hatch keypad, and the parlour's one rule is learned from the cold store.
+  // hatch keypad. ONE RULE answers all three locks: watched ink sleeps —
+  // turn the fox and lock 1's ink wakes, the owl lock 2's, the deer lock 3's.
   var CABINET_CODE = [4, 2, 9];        // stitch-dots: fox, owl (inside seam), heron
   var HATCH_CODE = [3, 1, 4, 2];       // moths per jar, left to right
   var MAX_CRACKED = 3;                 // 3 cracked jars = formaldehyde flood
@@ -90,7 +91,7 @@
         if (!s.hatchOpen) { s.log = 'Sealed. The keypad on the hatch frame waits.'; break; }
         if (!has(s, 'doorKey')) {
           gain(s, 'doorKey'); gain(s, 'chalk'); clue(s, 'rule'); s.stage = Math.max(s.stage, 4);
-          s.log = 'Door key and chalk on a hook. Chalked above: NOTHING LEAVES WATCHED.';
+          s.log = 'Door key and chalk. Chalked above: WATCHED INK SLEEPS — EVERY LOCK.';
           progress(s, now);
         } else s.log = 'Cold hooks, empty skins. The chalk rule stays with you.';
         break;
@@ -98,11 +99,12 @@
         // answers at once: its gaze leaves the door and the chalk tally
         // hidden behind the plaque wakes — watched ink sleeps, turned ink shows.
         s.eyesClosed[arg] = !s.eyesClosed[arg];
+        var lockNo = { fox: 1, owl: 2, deer: 3 }[arg]; // one rule, three locks
         if (s.eyesClosed[arg]) {
           var first = !s.found['chalk_' + arg]; s.found['chalk_' + arg] = true;
-          s.log = 'You turn the ' + arg + ' to the wall. Its gaze leaves the door' +
-            (first ? ' — and chalk wakes behind the plaque: WATCHED INK SLEEPS.' : '.');
-        } else s.log = 'The ' + arg + ' watches the room again. The chalk fades under its gaze.';
+          s.log = 'You turn the ' + arg + ' to the wall. Lock ' + lockNo + ' ink wakes' +
+            (first ? ' — chalk shows behind the plaque: WATCHED INK SLEEPS.' : '.');
+        } else s.log = 'The ' + arg + ' watches again. Lock ' + lockNo + ' ink sleeps under its gaze.';
         progress(s, now); break;
       case 'door': // final lock: understanding, not trying everything
         if (!has(s, 'doorKey')) { s.log = 'Three bolts, one keyhole, no key. The mounts watch you try the handle.'; break; }
@@ -133,7 +135,7 @@
     if (!s.hatchOpen) return 'Hint: the hatch keypad wants four numbers. The jars already gave them.';
     if (!has(s, 'doorKey')) return 'Hint: go down. Read what is chalked above the hook.';
     var watching = ['fox', 'owl', 'deer'].filter(function (k) { return !s.eyesClosed[k]; });
-    if (watching.length) return 'Hint: nothing leaves watched. Turn every mount to the wall.';
+    if (watching.length) return 'Hint: watched ink sleeps at every lock. Turn fox, owl and deer to the wall.';
     return 'Hint: now the door.';
   }
   function ending(s) { // 4 real endings: A/B/C out by jars cracked, flood
@@ -156,14 +158,14 @@
     seq.forEach(function (a) { act(s, a, null, 0); });
     s.dials = CABINET_CODE.slice(); act(s, 'cabinetTry', null, 0); act(s, 'jars', null, 0);
     act(s, 'eyes', 'fox', 0);
-    s.log = 'Fox turned: chalk wakes behind the plaque. Owl and deer still watch.';
+    s.log = 'Fox turned: lock 1 ink wakes. Owl and deer still watch locks 2 and 3.';
     // shot 2: keypad half-entered from the counted jars — lock 2 in progress
     if (n >= 2) { act(s, 'pin', 3, 0); act(s, 'pin', 1, 0); s.log = 'Two keys from the counted moths. A wrong code cracks a jar.'; }
     // shot 3: hatch OPEN, door key taken, every mount TURNED — lock 2 state
     if (n >= 3) {
       [4, 2].forEach(function (d) { act(s, 'pin', d, 0); }); // first two keys entered in shot 2
       act(s, 'coldStore', null, 0);
-      ['owl', 'deer'].forEach(function (k) { act(s, 'eyes', k, 0); }); s.log = 'Every mount turned. Unwatched, the key will turn.';
+      ['owl', 'deer'].forEach(function (k) { act(s, 'eyes', k, 0); }); s.log = 'Every mount turned: all three locks\' ink awake. The key will turn.';
     }
     // shot 4: dawn escape — lock 3 state
     if (n >= 4) act(s, 'door', null, 0);
