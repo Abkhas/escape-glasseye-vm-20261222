@@ -46,8 +46,8 @@
   function hit(x, y) {
     var spots = GlassEyeScene.HOTSPOTS;
     // keypad digits first: 3x3 grid inside the keypad post
-    if (x >= 672 && x <= 720 && y >= 476 && y <= 520) {
-      var col = Math.min(2, Math.floor((x - 672) / 16)), row = Math.min(2, Math.floor((y - 476) / 15));
+    if (x >= 656 && x <= 712 && y >= 472 && y <= 530) {
+      var col = Math.min(2, Math.floor((x - 656) / 19)), row = Math.min(2, Math.floor((y - 472) / 20));
       return { action: 'pin', arg: row * 3 + col + 1 };
     }
     if (x >= 912 && x <= 958 && y >= 12 && y <= 52) return { action: '__sound' };

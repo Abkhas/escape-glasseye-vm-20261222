@@ -9,7 +9,7 @@
   var CABINET_CODE = [4, 2, 9];        // stitch-dots: fox, owl (inside seam), heron
   var HATCH_CODE = [3, 1, 4, 2];       // moths per jar, left to right
   var MAX_CRACKED = 3;                 // 3 cracked jars = formaldehyde flood
-  var HINT_AFTER_MS = 18000;           // hint only after a stall, never on tap
+  var HINT_AFTER_MS = 75000;           // hint only after a stall, never on tap
 
   function newGame() {
     return {
@@ -133,21 +133,19 @@
   // Shot presets for screenshots: real states reached by real actions.
   function preset(n) {
     var s = newGame(); s.startedAt = 0; s.lastProgressAt = 0;
-    var seq = {
-      1: ['bench', 'foxTag', 'heronTag'],                                   // cover: mid-search
-      2: ['bench', 'foxTag', 'heronTag', 'owlSeam'],                        // cabinet moment
-      3: ['bench', 'foxTag', 'heronTag', 'owlSeam'],                        // + dials below
-      4: ['bench', 'foxTag', 'heronTag', 'owlSeam'],
-    }[n] || [];
+    var seq = ['bench', 'foxTag', 'heronTag'];                               // cover: mid-search
+    if (n >= 2) seq.push('owlSeam');
     seq.forEach(function (a) { act(s, a, null, 0); });
-    if (n >= 3) { s.dials = CABINET_CODE.slice(); act(s, 'cabinetTry', null, 0); act(s, 'jars', null, 0); }
-    if (n >= 4) {
+    // shot 2: cabinet OPEN, jars counted — lock 1 state
+    if (n >= 2) { s.dials = CABINET_CODE.slice(); act(s, 'cabinetTry', null, 0); act(s, 'jars', null, 0); }
+    // shot 3: hatch OPEN, door key taken, every mount TURNED — lock 2 state
+    if (n >= 3) {
       HATCH_CODE.forEach(function (d) { act(s, 'pin', d, 0); });
       act(s, 'coldStore', null, 0);
       ['fox', 'owl', 'deer'].forEach(function (k) { act(s, 'eyes', k, 0); });
-      act(s, 'door', null, 0);
     }
-    if (n === 2) s.dials = [4, 2, 9];
+    // shot 4: dawn escape — lock 3 state
+    if (n >= 4) act(s, 'door', null, 0);
     return s;
   }
   var api = { newGame: newGame, act: act, hint: hint, hintDue: hintDue, grade: grade, preset: preset,
