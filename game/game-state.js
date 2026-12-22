@@ -143,7 +143,7 @@
   // Shot presets for screenshots: real states reached by real actions.
   function preset(n) {
     var s = newGame(); s.startedAt = 0; s.lastProgressAt = 0;
-    var seq = ['bench', 'foxTag', 'ledger', 'heronTag'];                               // cover: mid-search
+    var seq = ['bench', 'foxTag', 'heronTag', 'ledger'];                               // cover: mid-search
     if (n >= 2) seq.push('owlSeam');
     seq.forEach(function (a) { act(s, a, null, 0); });
     // shot 2: cabinet OPEN, jars counted — lock 1 state
