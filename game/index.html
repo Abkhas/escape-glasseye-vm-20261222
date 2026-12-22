@@ -50,8 +50,8 @@
       var col = Math.min(2, Math.floor((x - 656) / 19)), row = Math.min(2, Math.floor((y - 472) / 20));
       return { action: 'pin', arg: row * 3 + col + 1 };
     }
-    if (x >= 912 && x <= 958 && y >= 12 && y <= 52) return { action: '__sound' };
-    if (x >= 966 && x <= 1012 && y >= 12 && y <= 52) return { action: '__pause' };
+    if (x >= 934 && x <= 968 && y >= 592 && y <= 622) return { action: '__sound' };
+    if (x >= 976 && x <= 1010 && y >= 592 && y <= 622) return { action: '__pause' };
     for (var i = spots.length - 1; i >= 0; i--) {
       var h = spots[i];
       if (x < h.x || x > h.x + h.w || y < h.y || y > h.y + h.h) continue;
@@ -93,7 +93,7 @@
       if (GlassEye.hintDue(state, nowMs())) ui.hintText = GlassEye.hint(state);
       else state.log = 'No hint yet — Corvane’s rule: struggle first, then think.';
     }
-    else if (k === 'j') { ui.hintText = 'Ledger: ' + (state.found.rule ? 'unwatched → turn mounts, then key' : state.found.jar1 ? 'moths counted → hatch keypad' : state.found.owlTag ? 'tag dots → cabinet dials' : 'count the tags, then deduce') + ' · clues ' + state.clues + '/14'; }
+    else if (k === 'j') { ui.hintText = 'Ledger: dots, moths, a chalked rule — what answers what? · clues ' + state.clues + '/14'; }
     else if (k === 'f') doAct('forceHatch');
     else if (/^[1-9]$/.test(k)) doAct('pin', parseInt(k, 10));
   });

@@ -71,7 +71,7 @@
       case 'jars': // count moths (clues 5-8, one per jar, found together by looking)
         if (!s.cabinetOpen) { s.log = 'Jars behind cabinet glass. Their contents are murk from here.'; break; }
         ['jar1', 'jar2', 'jar3', 'jar4'].forEach(function (id) { clue(s, id); });
-        s.log = 'Moths, drowned and counted by the lantern: three, one, four, two — jar by jar.';
+        s.log = 'Moths, drowned and counted by lantern light — jar by jar, into the ledger.';
         progress(s, now); break;
       case 'pin': // arg = digit; hatch keypad is a place in the room (floor hatch)
         if (s.hatchOpen) { s.log = 'The hatch gapes open on cold air.'; break; }
