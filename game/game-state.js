@@ -1,165 +1,244 @@
-// game-state.js — THE GLASS-EYE ROOM rules: one taxidermy parlour, 3 locks,
-// 14 linked clues, 4 priced dilemmas, 4 endings (A/B/C out, flood). Pure logic, no DOM: node-testable.
+// THE DROWNING BELL — rules for one flooded lighthouse lamp room.
 // SPDX-License-Identifier: MIT
+// Keeper Maren Voss has locked lamp-tender Wren in the lamp room as the
+// tide climbs the rock. Nothing on screen states an answer: the winch
+// dials want the lit cottage windows across the bay, counted cluster by
+// cluster through the great window; the sluice keypad wants the tide
+// marks notched on four pillars; the iron door wants its key turned
+// while the lens beam is shuttered, or the beam's heat cracks an oil
+// drum. Every shortcut has its price printed before you pay it: pry the
+// cabinet, force the sluice, cut the counterweight rope, or turn the
+// key in the beam — each costs 1 of 3 oil drums. A wrong dial commit or
+// wrong keypad code sends a surge through the floor and cracks a drum
+// too. Lose all three and the lamp dies with you inside. Hints come
+// only after a 75-second stall, never on tap.
 (function (root) {
   'use strict';
-  // The chain, in order. Nothing on screen states an answer: stitch-dots on
-  // specimen tags give the cabinet dials, moths drowned in jars give the
-  // hatch keypad, and the parlour's one rule is learned from the cold store.
-  var CABINET_CODE = [4, 2, 9];        // stitch-dots: fox, owl (inside seam), heron
-  var HATCH_CODE = [3, 1, 4, 2];       // moths per jar, left to right
-  var MAX_CRACKED = 3;                 // 3 cracked jars = formaldehyde flood
-  var HINT_AFTER_MS = 75000;           // hint only after a stall, never on tap
+
+  var DIAL_CODE = [4, 2, 6];
+  var PIN_CODE = [2, 5, 1, 3];
+  var HINT_AFTER_MS = 75000;
+  var ITEMS = ['crank', 'brass key', 'valve wheel', 'shutter cloth', 'door key'];
+  var COUNTS = { rooms: 1, locks: 3, clues: 14, dilemmas: 4, endings: 4, items: 5, hotspots: 18 };
 
   function newGame() {
     return {
-      stage: 0,               // 0 search, 1 cabinet, 2 jars/hatch, 3 cold store, 4 door, 5 out
-      items: [],              // needle, awl, brassKey, chalk, doorKey (5 slots)
-      clues: 0, steps: 0,     // clues of 14; steps = real actions taken
-      found: {},              // hotspot id -> true
-      dials: [0, 0, 0],
-      pin: [],
-      cabinetOpen: false, hatchOpen: false, escaped: false, flooded: false,
-      cracked: 0,             // jars cracked = specimens lost (the loss)
-      eyesClosed: { fox: false, owl: false, deer: false },
-      wrongCodes: 0, startedAt: 0, lastProgressAt: 0, hintShown: false,
-      log: 'Master Corvane locked you in with his specimens. He counts them at dawn.',
+      steps: 0, clues: 0, drumsLost: 0, escaped: false, dark: false,
+      seen: {}, items: {}, dials: [0, 0, 0], pin: [],
+      cabinetOpen: false, sluiceOpen: false, shuttered: false, ropeCut: false,
+      lastProgressAt: 0,
+      log: 'Maren Voss turned the key. The tide is climbing the rock.',
+      dilemma: null
     };
   }
-  function has(s, item) { return s.items.indexOf(item) >= 0; }
-  function gain(s, item) { if (!has(s, item)) s.items.push(item); }
-  function clue(s, id) { if (!s.found[id]) { s.found[id] = true; s.clues++; } }
-  function progress(s, now) { s.lastProgressAt = now || 0; s.hintShown = false; }
-  function crack(s, why) {
-    s.cracked++;
-    if (s.cracked >= MAX_CRACKED) { s.flooded = true; s.log = 'The third jar splits. Formaldehyde takes the room — and the count.'; }
-    else s.log = why + ' A jar cracks — ' + s.cracked + ' of 3 specimens lost.';
-    return s;
-  }
 
-  // Every action returns the mutated state; unknown/locked actions explain
-  // themselves in-world and never silently fail.
-  function act(s, action, arg, now) {
-    if (s.escaped || s.flooded) return s;
-    s.steps++;
-    switch (action) {
-      case 'bench': // search workbench -> bone needle (clue 1)
-        if (!has(s, 'needle')) { gain(s, 'needle'); gain(s, 'awl'); clue(s, 'bench'); s.log = 'Under the tools: a bone needle, still threaded — and a steel awl.'; progress(s, now); }
-        else s.log = 'Awls, wire, glass eyes in a dish. Nothing else moves.';
-        break;
-      case 'foxTag': clue(s, 'foxTag'); s.log = 'The fox tag is stitched, not written: four black dots in a row.'; progress(s, now); break;
-      case 'heronTag': clue(s, 'heronTag'); s.log = 'The heron tag carries nine stitch-dots. The middle tag is missing.'; progress(s, now); break;
-      case 'owlSeam': // dilemma 1: unpick free with needle, or cut and lose the owl
-        if (s.found.owlTag) { s.log = 'The owl seam hangs open. Two stitch-dots on the tag inside.'; break; }
-        if (has(s, 'needle')) { clue(s, 'owlTag'); s.log = 'You unpick the seam stitch by stitch. Inside: a tag with two dots. The owl keeps its shape.'; }
-        else { clue(s, 'owlTag'); crack(s, 'You tear the seam open by hand.'); s.log += ' Inside the stuffing: a tag with two dots.'; }
-        progress(s, now); break;
-      case 'portrait': clue(s, 'portrait'); s.log = 'Corvane\'s portrait. The painted eyes follow the lantern. He counts at dawn.'; progress(s, now); break;
-      case 'ledger': clue(s, 'ledger'); s.log = 'The ledger records what you work out — dots and deductions, never answers.'; progress(s, now); break;
-      case 'shelves': clue(s, 'shelves'); s.log = 'Shelf jars. Whatever drowned in them, it was not moths. A decoy row.'; progress(s, now); break;
-      case 'dial': // arg = dial index; cycles 0-9
-        if (s.cabinetOpen) { s.log = 'The cabinet stands open.'; break; }
-        s.dials[arg] = (s.dials[arg] + 1) % 10; s.log = 'Dial ' + (arg + 1) + ' clicks to ' + s.dials[arg] + '.'; break;
-      case 'cabinetTry':
-        if (s.cabinetOpen) break;
-        if (s.dials.join('') === CABINET_CODE.join('')) {
-          s.cabinetOpen = true; s.stage = Math.max(s.stage, 2); gain(s, 'brassKey'); clue(s, 'cabinet');
-          s.log = 'Three bolts sigh open. Inside: a brass key — and four jars, each with moths drowned in it.';
-          progress(s, now);
-        } else { s.wrongCodes++; crack(s, 'The cabinet rejects ' + s.dials.join('-') + '.'); }
-        break;
-      case 'jars': // count moths (clues 5-8, one per jar, found together by looking)
-        if (!s.cabinetOpen) { s.log = 'Jars behind cabinet glass. Their contents are murk from here.'; break; }
-        ['jar1', 'jar2', 'jar3', 'jar4'].forEach(function (id) { clue(s, id); });
-        s.log = 'Moths, drowned and counted by lantern light — jar by jar, into the ledger.';
-        progress(s, now); break;
-      case 'pin': // arg = digit; hatch keypad is a place in the room (floor hatch)
-        if (s.hatchOpen) { s.log = 'The hatch gapes open on cold air.'; break; }
-        if (s.pin.length < 4) s.pin.push(arg);
-        s.log = 'Keypad: ' + s.pin.map(function () { return '●'; }).join(' ');
-        if (s.pin.length === 4) {
-          if (s.pin.join('') === HATCH_CODE.join('')) {
-            s.hatchOpen = true; s.stage = Math.max(s.stage, 3); clue(s, 'hatch');
-            s.log = 'The floor hatch unlocks. Cold air, hanging shapes, and something brass glinting below.';
-            progress(s, now);
-          } else { s.wrongCodes++; crack(s, 'The hatch buzzes refusal.'); }
-          s.pin = [];
-        }
-        break;
-      case 'coldStore': // below the hatch: door key + the parlour rule (clue 9)
-        if (!s.hatchOpen) { s.log = 'Sealed. The keypad on the hatch frame waits.'; break; }
-        if (!has(s, 'doorKey')) {
-          gain(s, 'doorKey'); gain(s, 'chalk'); clue(s, 'rule'); s.stage = Math.max(s.stage, 4);
-          s.log = 'Door key and chalk on a hook. Chalked above: NOTHING LEAVES WATCHED.';
-          progress(s, now);
-        } else s.log = 'Cold hooks, empty skins. The chalk rule stays with you.';
-        break;
-      case 'eyes': // arg = fox|owl|deer — turn a mount to the wall
-        s.eyesClosed[arg] = !s.eyesClosed[arg];
-        s.log = s.eyesClosed[arg] ? 'You turn the ' + arg + ' to face the wall.' : 'The ' + arg + ' watches the room again.';
-        progress(s, now); break;
-      case 'door': // final lock: understanding, not trying everything
-        if (!has(s, 'doorKey')) { s.log = 'Three bolts, one keyhole, no key. The mounts watch you try the handle.'; break; }
-        var watching = ['fox', 'owl', 'deer'].filter(function (k) { return !s.eyesClosed[k]; });
-        if (watching.length) { crack(s, 'The key turns — and every glass eye in the room finds you.'); }
-        else {
-          s.escaped = true; s.stage = 5;
-          s.log = 'Unwatched, the key turns like it was always oiled. Dawn, and Corvane counting behind you.';
-          progress(s, now);
-        }
-        break;
-      case 'forceHatch': // dilemma: force it with the awl, priced
-        if (s.hatchOpen) break;
-        if (!has(s, 'awl')) { s.log = 'Bare hands slide off the hatch. You need a tool to lever it.'; break; }
-        s.hatchOpen = true; s.stage = Math.max(s.stage, 3); crack(s, 'You lever the hatch with an awl.');
-        s.log += ' It opens — loudly.'; progress(s, now); break;
-      default: s.log = 'Nothing answers.';
+  function clue(s, id) {
+    if (s.seen[id]) return false;
+    s.seen[id] = true; s.clues += 1; return true;
+  }
+  function give(s, item) { s.items[item] = true; }
+  function progress(s, now) { s.lastProgressAt = now || 0; }
+
+  function loseDrum(s, why) {
+    s.drumsLost += 1;
+    if (s.drumsLost >= 3) {
+      s.dark = true;
+      s.log = why + ' The last drum splits — the lamp dies. Dark water, dark room.';
+    } else {
+      s.log = why + ' An oil drum cracks: ' + (3 - s.drumsLost) + ' of 3 left.';
     }
-    return s;
   }
 
-  function hintDue(s, now) { return !s.escaped && !s.flooded && now - s.lastProgressAt >= HINT_AFTER_MS; }
-  function hint(s) {
-    if (!has(s, 'needle')) return 'Hint: the workbench first. Corvane never leaves a repair unfinished.';
-    if (!s.found.owlTag) return 'Hint: fox and heron tags are stitched with dots. The owl hides the middle one.';
-    if (!s.cabinetOpen) return 'Hint: three tags, three dials — in the order the mounts hang.';
-    if (!s.found.jar1) return 'Hint: look inside the cabinet. Count what drowned, jar by jar.';
-    if (!s.hatchOpen) return 'Hint: the hatch keypad wants four numbers. The jars already gave them.';
-    if (!has(s, 'doorKey')) return 'Hint: go down. Read what is chalked above the hook.';
-    var watching = ['fox', 'owl', 'deer'].filter(function (k) { return !s.eyesClosed[k]; });
-    if (watching.length) return 'Hint: nothing leaves watched. Turn every mount to the wall.';
-    return 'Hint: now the door.';
-  }
-  function ending(s) { // 4 real endings: A/B/C out by jars cracked, flood
-    if (s.flooded) return 4;
-    if (!s.escaped) return 0;
-    return s.cracked === 0 ? 1 : s.cracked === 1 ? 2 : 3;
-  }
   function grade(s) {
-    if (s.flooded) return 'FLOODED';
-    if (!s.escaped) return '—';
-    return s.cracked === 0 ? 'A — every specimen intact' : s.cracked === 1 ? 'B — one jar cracked' : 'C — two jars cracked';
+    if (s.dark) return 'DARK';
+    if (!s.escaped) return null;
+    return ['A', 'B', 'C'][Math.min(2, s.drumsLost)];
   }
-  // Shot presets for screenshots: real states reached by real actions.
-  function preset(n) {
-    var s = newGame(); s.startedAt = 0; s.lastProgressAt = 0;
-    var seq = ['bench', 'foxTag', 'heronTag', 'ledger'];                               // cover: mid-search
-    if (n >= 2) seq.push('owlSeam');
-    seq.forEach(function (a) { act(s, a, null, 0); });
-    // shot 2: cabinet OPEN, jars counted — lock 1 state
-    if (n >= 2) { s.dials = CABINET_CODE.slice(); act(s, 'cabinetTry', null, 0); act(s, 'jars', null, 0); }
-    // shot 3: hatch OPEN, door key taken, every mount TURNED — lock 2 state
-    if (n >= 3) {
-      HATCH_CODE.forEach(function (d) { act(s, 'pin', d, 0); });
-      act(s, 'coldStore', null, 0);
-      ['fox', 'owl', 'deer'].forEach(function (k) { act(s, 'eyes', k, 0); });
+
+  function act(s, action, arg, now) {
+    if (s.escaped || s.dark) return s;
+    s.steps += 1;
+    s.dilemma = null;
+    switch (action) {
+      case 'desk':
+        if (clue(s, 'logbook')) {
+          give(s, 'crank'); progress(s, now);
+          s.log = 'Logbook: "Winch answers the shore. Sluice answers the pillars." Crank taken.';
+        } else s.log = 'Maren\'s logbook. The last page is only tide times.';
+        break;
+      case 'shoreL':
+        if (clue(s, 'winL')) { progress(s, now); s.log = 'Left shore: count the lit cottage windows. Four burn steady.'; }
+        else s.log = 'Left shore windows still burn. Count them again if unsure.';
+        break;
+      case 'shoreM':
+        if (clue(s, 'winM')) { progress(s, now); s.log = 'Middle shore: two lit windows, one above the other.'; }
+        else s.log = 'Middle shore: a pair of lit windows.';
+        break;
+      case 'shoreR':
+        if (clue(s, 'winR')) { progress(s, now); s.log = 'Right shore: six lit windows along the harbour wall.'; }
+        else s.log = 'Right shore windows glitter on the harbour wall.';
+        break;
+      case 'dial':
+        if (s.cabinetOpen) { s.log = 'The winch cabinet stands open.'; break; }
+        s.dials[arg] = (s.dials[arg] + 1) % 10;
+        s.log = 'Winch dial ' + (arg + 1) + ' clicks to ' + s.dials[arg] + '.';
+        break;
+      case 'cabinetTry': {
+        if (s.cabinetOpen) { s.log = 'Inside: an empty hook. Brass key and valve wheel already taken.'; break; }
+        var ok = s.dials.every(function (d, i) { return d === DIAL_CODE[i]; });
+        if (ok) {
+          s.cabinetOpen = true; clue(s, 'cabinet');
+          give(s, 'brass key'); give(s, 'valve wheel'); progress(s, now);
+          s.log = 'The winch sighs open: brass key and valve wheel inside. Lock 1 of 3.';
+        } else {
+          loseDrum(s, 'Wrong dials — the winch kicks and a surge slaps the floor.');
+        }
+        break;
+      }
+      case 'pryCabinet':
+        if (s.cabinetOpen) { s.log = 'Already open. No need to break anything else.'; break; }
+        if (!s.items.crank) { s.log = 'Pry it with what? Bare hands will not move Maren\'s winch.'; break; }
+        s.cabinetOpen = true; clue(s, 'cabinet');
+        give(s, 'brass key'); give(s, 'valve wheel'); progress(s, now);
+        loseDrum(s, 'The crank pries the cabinet — and splits a drum seam doing it.');
+        if (!s.dark) s.log += ' Brass key and valve wheel taken. Lock 1 of 3.';
+        break;
+      case 'pillar1': case 'pillar2': case 'pillar3': case 'pillar4': {
+        var n = Number(action.slice(-1));
+        if (clue(s, 'pillar' + n)) {
+          progress(s, now);
+          s.log = 'Pillar ' + n + ': ' + PIN_CODE[n - 1] + ' tide-mark notches, cut deep.';
+        } else s.log = 'Pillar ' + n + ' notches. Count them again if unsure.';
+        break;
+      }
+      case 'pin':
+        if (s.sluiceOpen) { s.log = 'The sluice stands open; the stairwell is drained.'; break; }
+        if (!s.items['brass key']) { s.log = 'The sluice keypad is dead until the brass key wakes it.'; break; }
+        s.pin.push(arg);
+        s.log = 'Sluice keypad: ' + s.pin.join(' ') + ' …';
+        if (s.pin.length === 4) {
+          var pinOk = s.pin.every(function (d, i) { return d === PIN_CODE[i]; });
+          s.pin = [];
+          if (pinOk) {
+            s.sluiceOpen = true; clue(s, 'sluice'); progress(s, now);
+            s.log = 'The sluice groans open and the stairwell drains. Lock 2 of 3.';
+          } else {
+            loseDrum(s, 'Wrong code — the sluice backfires a surge through the floor.');
+          }
+        }
+        break;
+      case 'forceSluice':
+        if (s.sluiceOpen) { s.log = 'Already drained. Save your strength for the door.'; break; }
+        if (!s.items['valve wheel']) { s.log = 'Force it how? The valve stem has no wheel.'; break; }
+        s.sluiceOpen = true; clue(s, 'sluice'); progress(s, now);
+        loseDrum(s, 'You wrench the valve past its stop — a drum seam splits.');
+        if (!s.dark) s.log += ' Stairwell drained. Lock 2 of 3.';
+        break;
+      case 'stairs':
+        if (!s.sluiceOpen) { s.log = 'Black water fills the stairwell. Drain it first.'; break; }
+        if (clue(s, 'doorKey')) {
+          give(s, 'door key'); progress(s, now);
+          s.log = 'Below the waterline: the iron door key, cold as a fish. Taken.';
+        } else s.log = 'Wet steps, weed, nothing else down here.';
+        break;
+      case 'hook':
+        if (clue(s, 'cloth')) {
+          give(s, 'shutter cloth'); progress(s, now);
+          s.log = 'The lens shutter cloth hangs on its hook. Taken.';
+        } else s.log = 'An empty hook, still swinging.';
+        break;
+      case 'bell':
+        if (clue(s, 'bell')) {
+          progress(s, now);
+          s.log = 'Bell plate: "NO KEY TURNS IN THE BEAM. SHUTTER THE LENS, OR PAY IN OIL."';
+        } else s.log = 'The drowning bell. It tolls when the tide takes the rock.';
+        break;
+      case 'lens':
+        if (clue(s, 'beam')) {
+          progress(s, now);
+          s.log = 'The beam sweeps the door every turn. Its heat would crack a drum.';
+        } else s.log = 'The great lens turns, patient as a lighthouse should.';
+        break;
+      case 'shutter':
+        if (!s.items['shutter cloth']) { s.log = 'Shutter the lens with what? The cloth hangs on its hook.'; break; }
+        if (s.shuttered) { s.log = 'The lens is already shuttered. The room holds its breath.'; break; }
+        s.shuttered = true; progress(s, now);
+        s.log = 'You drape the shutter cloth. The beam dies to an ember. Now — the door.';
+        break;
+      case 'cutRope':
+        if (s.ropeCut) { s.log = 'The counterweight already lies in the foam below.'; break; }
+        s.ropeCut = true; progress(s, now);
+        loseDrum(s, 'You cut the counterweight rope; it smashes a drum on its fall.');
+        if (!s.dark) s.log += ' But the door bolt hangs slack — no beam price.';
+        break;
+      case 'door':
+        if (!s.items['door key']) { s.log = 'Iron door, Maren\'s lock. The key sleeps below the waterline.'; break; }
+        if (!s.shuttered && !s.ropeCut) {
+          loseDrum(s, 'You turn the key in the beam — its heat cracks a drum.');
+          if (s.dark) break;
+        }
+        s.escaped = true; progress(s, now);
+        s.log = 'The iron door swings wide. Dawn, gulls, and Maren\'s boat below.';
+        break;
+      case 'drums':
+        s.log = 'Oil drums: ' + (3 - s.drumsLost) + ' of 3 whole. The lamp drinks from these.';
+        break;
+      case 'tide':
+        s.log = 'The tide gauge climbs. Every wrong answer lets the sea in faster.';
+        break;
+      default:
+        s.log = 'Nothing answers your hand there.';
     }
-    // shot 4: dawn escape — lock 3 state
-    if (n >= 4) act(s, 'door', null, 0);
     return s;
   }
-  var api = { newGame: newGame, act: act, hint: hint, hintDue: hintDue, grade: grade, ending: ending, preset: preset,
-              CABINET_CODE: CABINET_CODE, HATCH_CODE: HATCH_CODE, MAX_CRACKED: MAX_CRACKED, HINT_AFTER_MS: HINT_AFTER_MS };
+
+  function hintDue(s, now) {
+    return !s.escaped && !s.dark && (now - s.lastProgressAt) >= HINT_AFTER_MS;
+  }
+
+  function hint(s) {
+    if (!s.seen.logbook) return 'Hint: Maren\'s desk first — her logbook names what answers what.';
+    if (!s.cabinetOpen) return 'Hint: count lit windows left, middle, right — set the winch dials so.';
+    if (!s.sluiceOpen) return 'Hint: pillar notches, left to right, are the sluice keypad code.';
+    if (!s.items['door key']) return 'Hint: the drained stairwell keeps the iron door key.';
+    if (!s.shuttered && !s.ropeCut) return 'Hint: shutter the lens with the cloth before turning the key.';
+    return 'Hint: the door, Wren. Turn the key and take the boat.';
+  }
+
+  function preset(n) {
+    var s = newGame();
+    function a(action, arg) { act(s, action, arg, 0); }
+    a('desk'); a('shoreL'); a('shoreM'); a('shoreR');
+    if (n === 1) {
+      s.dials = [4, 2, 0];
+      s.dilemma = 'pry';
+      s.log = 'Two dials set from the shore. The right cluster still glitters — count it.';
+      return s;
+    }
+    s.dials = [4, 2, 6]; a('cabinetTry');
+    a('pillar1'); a('pillar2'); a('pillar3'); a('pillar4');
+    if (n === 2) {
+      a('pin', 2); a('pin', 5);
+      s.dilemma = 'force';
+      s.log = 'Cabinet open, keypad awake: two digits in, four pillars counted.';
+      return s;
+    }
+    [2, 5, 1, 3].forEach(function (d) { a('pin', d); });
+    a('stairs'); a('hook'); a('bell'); a('lens');
+    if (n === 3) {
+      s.dilemma = 'beam';
+      s.log = 'Door key in hand. The beam sweeps the iron door — shutter, cut, or pay.';
+      return s;
+    }
+    a('shutter'); a('door');
+    return s;
+  }
+
+  var api = {
+    newGame: newGame, act: act, grade: grade, hint: hint, hintDue: hintDue,
+    preset: preset, COUNTS: COUNTS, ITEMS: ITEMS,
+    DIAL_CODE: DIAL_CODE, PIN_CODE: PIN_CODE, HINT_AFTER_MS: HINT_AFTER_MS
+  };
+  root.DrowningBell = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
-  root.GlassEye = api;
 })(typeof window !== 'undefined' ? window : globalThis);

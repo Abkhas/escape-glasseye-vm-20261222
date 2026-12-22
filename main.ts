@@ -1,12 +1,12 @@
-// THE GLASS-EYE ROOM — dossier entrypoint.
+// THE DROWNING BELL — dossier entrypoint.
 // SPDX-License-Identifier: MIT
 //
-// The parlour game ships as plain files: this script stages the playable
-// room (game/) and its four judge screenshots (screenshots/) into the
+// The lighthouse game ships as plain files: this script stages the playable
+// lamp room (game/) and its four judge screenshots (screenshots/) into the
 // output folder, then asks the vendored make.fun library to fold them
 // into dossier.json under the scorer's caps. Everything is local — no
-// network, no build step — the same way the apprentice counts stitch
-// dots and drowned moths by lantern light, nothing fetched from outside.
+// network, no build step — the same way Wren counts lit shore windows
+// and pillar notches by lantern light, nothing fetched from outside.
 // Local check: MAKEFUN_OUTPUT_DIR=/tmp/out node main.ts
 import { cpSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';

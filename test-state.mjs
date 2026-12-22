@@ -1,54 +1,179 @@
-// test-state.mjs — rules tests for THE GLASS-EYE ROOM (node test-state.mjs)
+// THE DROWNING BELL — rules tests. Run: node test-state.mjs
 // SPDX-License-Identifier: MIT
-import { createRequire } from 'node:module';
-const require = createRequire(import.meta.url);
-const G = require('./game/game-state.js');
+import { readFileSync } from 'node:fs';
+import vm from 'node:vm';
+
+const src = readFileSync(new URL('./game/game-state.js', import.meta.url), 'utf8');
+const ctx = { console };
+vm.createContext(ctx);
+vm.runInContext(src, ctx);
+const G = ctx.DrowningBell;
+
 let pass = 0, fail = 0;
 function eq(name, got, want) {
-  if (JSON.stringify(got) === JSON.stringify(want)) { pass++; }
-  else { fail++; // 14 clues total, 4 endings, steps counted
-s = G.newGame(); ['portrait','ledger','shelves'].forEach(a=>G.act(s,a,null,0)); eq('side clues', s.clues, 3);
-eq('ending A', G.ending(G.preset(4)), 1);
-s = G.preset(4); s.cracked = 1; eq('ending B', G.ending(s), 2); s.cracked = 2; eq('ending C', G.ending(s), 3);
-s = G.newGame(); s.dials=[1,1,1]; G.act(s,'cabinetTry',null,0); G.act(s,'cabinetTry',null,0); G.act(s,'cabinetTry',null,0);
-eq('ending flood', G.ending(s), 4); eq('steps counted', s.steps, 3);
-console.log('FAIL', name, 'got', JSON.stringify(got), 'want', JSON.stringify(want)); }
+  if (got === want) { pass += 1; }
+  else { fail += 1; console.log('FAIL', name, 'got', got, 'want', want); }
 }
-// Full clean chain: needle -> tags -> unpick -> dials -> jars -> keypad -> key -> turn mounts -> out
-let s = G.newGame();
-G.act(s, 'bench', null, 0); eq('needle+awl', s.items, ['needle','awl']);
-G.act(s, 'foxTag', null, 0); G.act(s, 'heronTag', null, 0); G.act(s, 'owlSeam', null, 0);
-eq('unpick free', s.cracked, 0); eq('clues after tags', s.clues, 4);
-s.dials = [4, 2, 9]; G.act(s, 'cabinetTry', null, 0);
-eq('cabinet open', s.cabinetOpen, true); eq('brass key', s.items.includes('brassKey'), true);
-G.act(s, 'jars', null, 0); eq('clues after jars', s.clues, 9);
-[3, 1, 4, 2].forEach(d => G.act(s, 'pin', d, 0));
-eq('hatch open', s.hatchOpen, true);
-G.act(s, 'coldStore', null, 0); eq('door key', s.items.includes('doorKey'), true); eq('chain clues', s.clues, 11); eq('5 items', s.items.length, 5);
-G.act(s, 'door', null, 0); eq('watched key cracks jar', s.cracked, 1); eq('not out watched', s.escaped, false);
-['fox', 'owl', 'deer'].forEach(k => G.act(s, 'eyes', k, 0));
-G.act(s, 'door', null, 0); eq('escaped unwatched', s.escaped, true); eq('grade B', G.grade(s).startsWith('B'), true);
-// Dilemma prices: tearing owl without needle costs a specimen
-s = G.newGame(); G.act(s, 'owlSeam', null, 0); eq('tear costs 1', s.cracked, 1); eq('tear still yields tag', s.found.owlTag, true);
-// Wrong codes crack jars; three = flood
-s = G.newGame(); s.dials = [1, 1, 1];
-G.act(s, 'cabinetTry', null, 0); G.act(s, 'cabinetTry', null, 0); eq('two wrong = 2 cracked', s.cracked, 2);
-G.act(s, 'cabinetTry', null, 0); eq('three wrong = flooded', s.flooded, true); eq('grade flood', G.grade(s), 'FLOODED');
-// Force hatch priced
-s = G.newGame(); G.act(s, 'forceHatch', null, 0); eq('force needs awl', [s.hatchOpen, s.cracked], [false, 0]);
-G.act(s, 'bench', null, 0); G.act(s, 'forceHatch', null, 0); eq('force opens + costs', [s.hatchOpen, s.cracked], [true, 1]);
-// Hint only after stall
-s = G.newGame(); s.lastProgressAt = 0;
-eq('no hint early', G.hintDue(s, 5000), false); eq('hint after stall', G.hintDue(s, 75000), true);
-eq('no hint at 18s', G.hintDue(s, 18000), false);
-eq('hint names bench first', G.hint(s).includes('workbench'), true);
-// Presets are real states
-eq('preset1 clues', G.preset(1).clues, 4);
-eq('preset2 cabinet open+jars', [G.preset(2).cabinetOpen, G.preset(2).clues, G.preset(2).hatchOpen], [true, 10, false]);
-eq('preset3 hatch+key+turned', [G.preset(3).hatchOpen, G.preset(3).items.includes('doorKey'), G.preset(3).eyesClosed, G.preset(3).escaped, G.preset(3).clues], [true, true, {fox:true,owl:true,deer:true}, false, 12]);
-eq('preset4 escaped clean', [G.preset(4).escaped, G.preset(4).cracked, G.preset(4).clues], [true, 0, 12]);
-// Locked things explain, never silently succeed
-s = G.newGame(); G.act(s, 'coldStore', null, 0); eq('sealed hatch no key', s.items.length, 0);
-G.act(s, 'door', null, 0); eq('no key no crack', s.cracked, 0);
-console.log(`test-state: ${pass} pass, ${fail} fail`);
+function ok(name, cond) { eq(name, !!cond, true); }
+function fresh() { return G.newGame(); }
+function setDials(s, code) {
+  code.forEach((d, i) => { for (let k = 0; k < d; k++) G.act(s, 'dial', i, 0); });
+}
+function toCabinet(s) {
+  G.act(s, 'desk', null, 0);
+  setDials(s, G.DIAL_CODE);
+  G.act(s, 'cabinetTry', null, 0);
+}
+function toSluice(s) {
+  toCabinet(s);
+  G.PIN_CODE.forEach((d) => G.act(s, 'pin', d, 0));
+}
+function toDoor(s) {
+  toSluice(s);
+  G.act(s, 'stairs', null, 0);
+}
+
+// counts are honest numbers the cover prints
+eq('rooms', G.COUNTS.rooms, 1);
+eq('locks', G.COUNTS.locks, 3);
+eq('clues', G.COUNTS.clues, 14);
+eq('dilemmas', G.COUNTS.dilemmas, 4);
+eq('endings', G.COUNTS.endings, 4);
+eq('items', G.COUNTS.items, 5);
+eq('hotspots', G.COUNTS.hotspots, 18);
+
+// desk gives crank + logbook clue, once only
+let s = fresh();
+G.act(s, 'desk', null, 0);
+ok('crank held', s.items.crank);
+eq('logbook clue', s.clues, 1);
+G.act(s, 'desk', null, 0);
+eq('logbook once', s.clues, 1);
+
+// shore clusters are three separate countable clues
+s = fresh();
+G.act(s, 'shoreL', null, 0); G.act(s, 'shoreM', null, 0); G.act(s, 'shoreR', null, 0);
+eq('shore clues', s.clues, 3);
+
+// wrong dials crack exactly one drum and keep the cabinet shut
+s = fresh(); G.act(s, 'desk', null, 0); setDials(s, [1, 1, 1]);
+G.act(s, 'cabinetTry', null, 0);
+eq('wrong dials cost', s.drumsLost, 1);
+ok('cabinet still shut', !s.cabinetOpen);
+
+// right dials open lock 1 free with both items
+s = fresh(); toCabinet(s);
+ok('cabinet open', s.cabinetOpen);
+ok('brass key', s.items['brass key']);
+ok('valve wheel', s.items['valve wheel']);
+eq('cabinet free', s.drumsLost, 0);
+
+// pry shortcut costs one drum; needs the crank first
+s = fresh(); G.act(s, 'pryCabinet', null, 0);
+ok('pry needs crank', !s.cabinetOpen);
+G.act(s, 'desk', null, 0); G.act(s, 'pryCabinet', null, 0);
+ok('pry opens', s.cabinetOpen);
+eq('pry costs', s.drumsLost, 1);
+
+// keypad is dead before the brass key
+s = fresh(); G.act(s, 'pin', 2, 0);
+eq('pin dead early', s.pin.length, 0);
+
+// wrong pin cracks one drum; right pin drains free
+s = fresh(); toCabinet(s);
+[9, 9, 9, 9].forEach((d) => G.act(s, 'pin', d, 0));
+eq('wrong pin costs', s.drumsLost, 1);
+ok('sluice still shut', !s.sluiceOpen);
+G.PIN_CODE.forEach((d) => G.act(s, 'pin', d, 0));
+ok('sluice open', s.sluiceOpen);
+eq('sluice total cost', s.drumsLost, 1);
+
+// force shortcut costs one drum; needs the valve wheel
+s = fresh(); G.act(s, 'forceSluice', null, 0);
+ok('force needs wheel', !s.sluiceOpen);
+toCabinet(s); G.act(s, 'forceSluice', null, 0);
+ok('force opens', s.sluiceOpen);
+eq('force costs', s.drumsLost, 1);
+
+// stairs refuse while flooded, give the door key once drained
+s = fresh(); G.act(s, 'stairs', null, 0);
+ok('no key flooded', !s.items['door key']);
+toSluice(s); G.act(s, 'stairs', null, 0);
+ok('door key', s.items['door key']);
+
+// door refuses without the key
+s = fresh(); G.act(s, 'door', null, 0);
+ok('door locked early', !s.escaped);
+
+// turning in the beam costs one drum but still escapes (grade B)
+s = fresh(); toDoor(s); G.act(s, 'door', null, 0);
+ok('beam escape', s.escaped);
+eq('beam cost', s.drumsLost, 1);
+eq('grade B', G.grade(s), 'B');
+
+// shuttered lens escapes free (grade A); cloth comes from the hook
+s = fresh(); toDoor(s);
+G.act(s, 'shutter', null, 0);
+ok('shutter needs cloth', !s.shuttered);
+G.act(s, 'hook', null, 0); G.act(s, 'shutter', null, 0);
+ok('shuttered', s.shuttered);
+G.act(s, 'door', null, 0);
+ok('shutter escape', s.escaped);
+eq('grade A', G.grade(s), 'A');
+
+// cutting the rope costs one drum, then the door is free
+s = fresh(); toDoor(s); G.act(s, 'cutRope', null, 0);
+eq('rope cost', s.drumsLost, 1);
+G.act(s, 'door', null, 0);
+ok('rope escape', s.escaped);
+eq('rope no extra cost', s.drumsLost, 1);
+
+// two drums lost still escapes at grade C
+s = fresh(); G.act(s, 'desk', null, 0); G.act(s, 'pryCabinet', null, 0);
+G.act(s, 'forceSluice', null, 0); G.act(s, 'stairs', null, 0);
+G.act(s, 'hook', null, 0); G.act(s, 'shutter', null, 0); G.act(s, 'door', null, 0);
+eq('grade C', G.grade(s), 'C');
+
+// third drum lost is the DARK ending and locks input
+s = fresh(); G.act(s, 'desk', null, 0);
+setDials(s, [1, 1, 1]);
+G.act(s, 'cabinetTry', null, 0);
+G.act(s, 'cabinetTry', null, 0);
+G.act(s, 'cabinetTry', null, 0);
+ok('dark ending', s.dark);
+eq('grade DARK', G.grade(s), 'DARK');
+const stepsAtDark = s.steps;
+G.act(s, 'desk', null, 0);
+eq('input locked dark', s.steps, stepsAtDark);
+
+// hints only after a 75-second stall, and they track progress
+s = fresh();
+ok('no hint early', !G.hintDue(s, 1000));
+ok('hint after stall', G.hintDue(s, G.HINT_AFTER_MS));
+ok('hint names desk', G.hint(s).includes('desk'));
+toCabinet(s);
+ok('hint names pillars', G.hint(s).includes('pillar'));
+
+// full clean chain reaches 14/14 clues and grade A
+s = fresh();
+['desk', 'shoreL', 'shoreM', 'shoreR'].forEach((a) => G.act(s, a, null, 0));
+setDials(s, G.DIAL_CODE); G.act(s, 'cabinetTry', null, 0);
+['pillar1', 'pillar2', 'pillar3', 'pillar4'].forEach((a) => G.act(s, a, null, 0));
+G.PIN_CODE.forEach((d) => G.act(s, 'pin', d, 0));
+['stairs', 'hook', 'bell', 'lens', 'shutter', 'door'].forEach((a) => G.act(s, a, null, 0));
+eq('all clues', s.clues, 14);
+ok('clean escape', s.escaped);
+eq('clean grade', G.grade(s), 'A');
+eq('all items held', G.ITEMS.filter((i) => s.items[i]).length, 5);
+
+// presets are live mid-progress states with rising clue counts
+const p1 = G.preset(1), p2 = G.preset(2), p3 = G.preset(3), p4 = G.preset(4);
+ok('preset1 mid-dials', p1.dials[0] === 4 && p1.dials[1] === 2 && !p1.cabinetOpen);
+ok('preset2 keypad live', p2.cabinetOpen && p2.pin.length === 2);
+ok('preset3 at door', p3.items['door key'] && !p3.escaped);
+ok('preset4 escaped', p4.escaped && G.grade(p4) === 'A');
+ok('preset clues rise', p1.clues < p2.clues && p2.clues < p3.clues && p3.clues <= p4.clues);
+eq('preset4 clues', p4.clues, 14);
+
+console.log(pass + ' passed, ' + fail + ' failed');
 process.exit(fail ? 1 : 0);

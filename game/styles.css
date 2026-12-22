@@ -1,4 +1,4 @@
-/* THE GLASS-EYE ROOM — full-frame canvas, dark parlour backdrop. MIT */
-html, body { margin: 0; padding: 0; background: #06090a; height: 100%; }
+/* THE DROWNING BELL — full-frame canvas, storm-sea backdrop. MIT */
+html, body { margin: 0; padding: 0; background: #07141c; height: 100%; }
 body { display: flex; align-items: center; justify-content: center; }
 canvas { width: min(100vw, 160vh); height: auto; display: block; }

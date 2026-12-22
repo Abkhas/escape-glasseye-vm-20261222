@@ -5,22 +5,22 @@
 set -e
 cd "$(dirname "$0")"
 CHROME=$HOME/.cache/ms-playwright/chromium_headless_shell-1148/chrome-linux/headless_shell
-PACKET=${1:-/tmp/glasseye-sheet}
+PACKET=${1:-/tmp/drowning-sheet}
 mkdir -p screenshots dashboard/screenshots "$PACKET"
-names=(01-cover 02-cabinet 03-hatch 04-escaped)
+names=(01-cover 02-sluice 03-door 04-escaped)
 for i in 1 2 3 4; do
   $CHROME --no-sandbox --disable-gpu --hide-scrollbars --window-size=1024,640 \
-    --virtual-time-budget=3000 --screenshot=/tmp/glasseye-shot$i.png \
+    --virtual-time-budget=3000 --screenshot=/tmp/drowning-shot$i.png \
     "file://$PWD/game/index.html?shot=$i&still=1" 2>/dev/null
 done
 python3 - "$PACKET" <<'PYEOF'
 import sys
 from PIL import Image
 packet = sys.argv[1]
-names = ['01-cover','02-cabinet','03-hatch','04-escaped']
+names = ['01-cover','02-sluice','03-door','04-escaped']
 shots = []
 for i, name in enumerate(names, 1):
-    im = Image.open(f'/tmp/glasseye-shot{i}.png').convert('RGB')
+    im = Image.open(f'/tmp/drowning-shot{i}.png').convert('RGB')
     assert im.size == (1024, 640), im.size
     shots.append(im)
     im.save(f'screenshots/{name}.jpg', quality=88, optimize=True)
