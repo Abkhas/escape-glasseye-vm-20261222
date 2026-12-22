@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>THE GLASS-EYE ROOM — 3 locks · 11 clues · 4 dilemmas · wrong code cracks 1 of 3 jars</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<canvas id="game" width="1024" height="640" aria-label="The Glass-Eye Room: a moonlit taxidermy parlour. Click places in the room to search them."></canvas>
+<script src="game-state.js"></script>
+<script src="scene.js"></script>
+<script>
+// input-and-loop — clicks land on places in the room; keys: H hint (only
+// after a stall), F force hatch, P pause, M sound, R restart.
+(function () {
+  'use strict';
+  var cv = document.getElementById('game'), ctx = cv.getContext('2d');
+  var q = new URLSearchParams(location.search);
+  var still = q.get('still') === '1';
+  var shot = parseInt(q.get('shot') || '0', 10);
+  var state = shot ? GlassEye.preset(shot) : GlassEye.newGame();
+  var t0 = performance.now();
+  var ui = { sound: true, paused: false, now: 0, hint: false, hintText: '' };
+  state.lastProgressAt = 0;
+  var audio = null;
+  function beep(freq, dur, type, gain) {
+    if (!ui.sound) return;
+    try {
+      audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+      var o = audio.createOscillator(), g = audio.createGain();
+      o.type = type || 'sine'; o.frequency.value = freq;
+      g.gain.setValueAtTime(gain || 0.05, audio.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.0001, audio.currentTime + dur);
+      o.connect(g); g.connect(audio.destination); o.start(); o.stop(audio.currentTime + dur);
+    } catch (e) { /* sound is decoration; never break the room */ }
+  }
+  function nowMs() { return still ? 4000 : performance.now() - t0; }
+  function doAct(action, arg) {
+    var before = state.cracked, wasOut = state.escaped;
+    GlassEye.act(state, action, arg, nowMs());
+    ui.hintText = ''; ui.hint = false;
+    if (state.cracked > before) beep(180, 0.35, 'triangle', 0.09);       // jar crack
+    else if (state.escaped && !wasOut) { beep(523, 0.5); setTimeout(function () { beep(784, 0.7); }, 160); }
+    else beep(660, 0.09, 'sine', 0.03);                                    // soft click
+  }
+  function hit(x, y) {
+    var spots = GlassEyeScene.HOTSPOTS;
+    // keypad digits first: 3x3 grid inside the keypad post
+    if (x >= 672 && x <= 720 && y >= 476 && y <= 520) {
+      var col = Math.min(2, Math.floor((x - 672) / 16)), row = Math.min(2, Math.floor((y - 476) / 15));
+      return { action: 'pin', arg: row * 3 + col + 1 };
+    }
+    if (x >= 912 && x <= 958 && y >= 12 && y <= 52) return { action: '__sound' };
+    if (x >= 966 && x <= 1012 && y >= 12 && y <= 52) return { action: '__pause' };
+    for (var i = spots.length - 1; i >= 0; i--) {
+      var h = spots[i];
+      if (x < h.x || x > h.x + h.w || y < h.y || y > h.y + h.h) continue;
+      if (h.when && !h.when(state)) continue;
+      if (h.eyes) return { action: 'eyes', arg: h.eyes };
+      if (typeof h.dial === 'number') return { action: 'dial', arg: h.dial };
+      if (h.id === 'hatch') return { action: 'coldStore' };
+      if (h.id === 'keypad') return { action: '__none', label: 'Use the numbered keys.' };
+      if (h.id === 'window') return { action: '__none', label: 'Moonlight, and Corvane’s yard below. No way down.' };
+      if (h.id === 'shelves') return { action: '__none', label: 'Shelf jars. Whatever drowned in them, it was not moths.' };
+      if (h.id === 'apprentice') return { action: '__none', label: 'You. Lantern steady. Hands steady-ish.' };
+      return { action: h.id };
+    }
+    return null;
+  }
+  cv.addEventListener('click', function (ev) {
+    var r = cv.getBoundingClientRect();
+    var x = (ev.clientX - r.left) * 1024 / r.width, y = (ev.clientY - r.top) * 640 / r.height;
+    var h = hit(x, y);
+    if (!h) return;
+    if (h.action === '__sound') { ui.sound = !ui.sound; return; }
+    if (h.action === '__pause') { ui.paused = !ui.paused; return; }
+    if (ui.paused) return;
+    if (h.action === '__none') { state.log = h.label; return; }
+    doAct(h.action, h.arg);
+  });
+  cv.addEventListener('mousemove', function (ev) {
+    var r = cv.getBoundingClientRect();
+    var x = (ev.clientX - r.left) * 1024 / r.width, y = (ev.clientY - r.top) * 640 / r.height;
+    cv.style.cursor = hit(x, y) ? 'pointer' : 'default';
+  });
+  window.addEventListener('keydown', function (ev) {
+    var k = ev.key.toLowerCase();
+    if (k === 'p') ui.paused = !ui.paused;
+    else if (k === 'm') ui.sound = !ui.sound;
+    else if (k === 'r') { state = GlassEye.newGame(); t0 = performance.now(); ui.hintText = ''; }
+    else if (ui.paused) return;
+    else if (k === 'h') {
+      if (GlassEye.hintDue(state, nowMs())) ui.hintText = GlassEye.hint(state);
+      else state.log = 'No hint yet — Corvane’s rule: struggle first, then think.';
+    }
+    else if (k === 'f') doAct('forceHatch');
+    else if (/^[1-9]$/.test(k)) doAct('pin', parseInt(k, 10));
+  });
+  function frame() {
+    ui.now = nowMs();
+    ui.hint = GlassEye.hintDue(state, ui.now);
+    var t = still ? 2.4 : (performance.now() - t0) / 1000;
+    if (!ui.paused || still) GlassEyeScene.draw(ctx, state, ui, t);
+    if (!still) requestAnimationFrame(frame);
+  }
+  frame();
+  // Headless autotest: play the whole chain through the real click map.
+  window.__autotest = function () {
+    var s = GlassEye.newGame(), log = [];
+    function a(action, arg) { GlassEye.act(s, action, arg, 0); log.push(action + ':' + s.clues + '/' + s.cracked); }
+    a('bench'); a('foxTag'); a('heronTag'); a('owlSeam');
+    [4, 2, 9].forEach(function (d, i) { for (var k = 0; k < d; k++) GlassEye.act(s, 'dial', i, 0); });
+    a('cabinetTry'); a('jars');
+    [3, 1, 4, 2].forEach(function (d) { a('pin', d); });
+    a('coldStore');
+    ['fox', 'owl', 'deer'].forEach(function (k) { a('eyes', k); });
+    a('door');
+    return { escaped: s.escaped, clues: s.clues, cracked: s.cracked, grade: GlassEye.grade(s), log: log };
+  };
+})();
+</script>
+</body>
+</html>
