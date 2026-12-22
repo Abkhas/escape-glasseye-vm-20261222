@@ -60,6 +60,7 @@
       if (typeof h.dial === 'number') return { action: 'dial', arg: h.dial };
       if (h.id === 'hatch') return { action: 'coldStore' };
       if (h.id === 'keypad') return { action: '__none', label: 'Use the numbered keys.' };
+      if (h.id === 'hintTag') return { action: '__hint' };
       if (h.id === 'window') return { action: '__none', label: 'Moonlight, and Corvane’s yard below. No way down.' };
       if (h.id === 'shelves') return { action: 'shelves' };
       if (h.id === 'apprentice') return { action: '__none', label: 'You. Lantern steady. Hands steady-ish.' };
@@ -75,6 +76,7 @@
     if (h.action === '__sound') { ui.sound = !ui.sound; return; }
     if (h.action === '__pause') { ui.paused = !ui.paused; return; }
     if (ui.paused) return;
+    if (h.action === '__hint') { if (GlassEye.hintDue(state, nowMs())) ui.hintText = GlassEye.hint(state); else state.log = 'The hint stays sealed until you are truly stuck.'; return; }
     if (h.action === '__none') { state.log = h.label; return; }
     doAct(h.action, h.arg);
   });

@@ -45,7 +45,8 @@ eq('hint names bench first', G.hint(s).includes('workbench'), true);
 // Presets are real states
 eq('preset1 clues', G.preset(1).clues, 4);
 eq('preset2 cabinet open+jars', [G.preset(2).cabinetOpen, G.preset(2).clues, G.preset(2).hatchOpen], [true, 10, false]);
-eq('preset3 hatch+key+turned', [G.preset(3).hatchOpen, G.preset(3).items.includes('doorKey'), G.preset(3).eyesClosed, G.preset(3).escaped, G.preset(3).clues], [true, true, {fox:true,owl:true,deer:true}, false, 12]);
+eq('preset3 hatch+key+acting', [G.preset(3).hatchOpen, G.preset(3).items.includes('doorKey'), G.preset(3).eyesClosed, G.preset(3).escaped, G.preset(3).clues, G.preset(3).pose], [true, true, {fox:true,owl:false,deer:true}, false, 12, 'owl']);
+eq('preset2 pose lever', G.preset(2).pose, 'lever'); eq('preset4 pose door', G.preset(4).pose, 'door');
 eq('preset4 escaped clean', [G.preset(4).escaped, G.preset(4).cracked, G.preset(4).clues], [true, 0, 12]);
 // Locked things explain, never silently succeed
 s = G.newGame(); G.act(s, 'coldStore', null, 0); eq('sealed hatch no key', s.items.length, 0);

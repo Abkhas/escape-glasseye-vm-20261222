@@ -227,14 +227,14 @@
 
   // ---- cabinet (lock 1: three dials are a place) ------------------------
   function cabinet(c, s, t) {
-    var x = 400, y = 238, w = 224, h = 240;
+    var x = 424, y = 252, w = 198, h = 216;
     c.fillStyle = 'rgba(0,0,0,.45)'; ell(c, x + w / 2, y + h + 12, w / 2 + 16, 14, 'rgba(0,0,0,.45)');
     c.fillStyle = 'rgba(0,0,0,.4)'; rr(c, x + 10, y + 12, w, h, 8); c.fill();
     c.fillStyle = grad(c, x, y, x + w, y, [[0, '#2c1c0d'], [0.5, '#43301a'], [1, '#1f1308']]);
     rr(c, x, y, w, h, 8); c.fill();
     c.strokeStyle = '#7d5628'; c.lineWidth = 3; rr(c, x, y, w, h, 8); c.stroke();
     c.fillStyle = 'rgba(255,205,140,.16)'; c.fillRect(x + 6, y + 3, w - 12, 4);
-    grain(c, x + 6, y + 168, w - 12, 66, 9, 'rgba(0,0,0,.22)'); grain(c, x + 6, y + 30, w - 12, 130, 5, 'rgba(255,200,130,.05)');
+    grain(c, x + 6, y + 150, w - 12, 60, 8, 'rgba(0,0,0,.22)'); grain(c, x + 6, y + 28, w - 12, 116, 5, 'rgba(255,200,130,.05)');
     if (s.cabinetOpen) { c.fillStyle = 'rgba(24,52,28,.94)'; rr(c, x + w / 2 - 82, y - 16, 164, 30, 8); c.fill(); c.strokeStyle = '#8fd07e'; c.lineWidth = 1.8; rr(c, x + w / 2 - 82, y - 16, 164, 30, 8); c.stroke(); ell(c, x + w / 2 - 66, y - 1, 5, 5, '#8fd07e'); txt(c, 'CABINET OPEN', x + w / 2 + 8, y, 16, '#d8f2cf', 'center', 800, 1); }
     // brass eye medallion on the pediment — the room's mark, no label
     ell(c, x + w / 2, y + 19, 30, 13, '#17100a'); ell(c, x + w / 2, y + 19, 26, 10.5, '#8a6a34');
@@ -242,36 +242,36 @@
     c.strokeStyle = 'rgba(201,162,90,.65)'; c.lineWidth = 2;
     c.beginPath(); c.moveTo(x + 18, y + 19); c.lineTo(x + w / 2 - 38, y + 19); c.moveTo(x + w / 2 + 38, y + 19); c.lineTo(x + w - 18, y + 19); c.stroke();
     // glass doors
-    [x + 14, x + w / 2 + 4].forEach(function (dx) {
+    [x + 12, x + w / 2 + 3].forEach(function (dx) {
       c.fillStyle = s.cabinetOpen ? '#0d1512' : 'rgba(120,165,160,.20)';
-      rr(c, dx, y + 36, w / 2 - 18, 128, 5); c.fill();
-      c.strokeStyle = '#6d4a22'; c.lineWidth = 2.4; rr(c, dx, y + 36, w / 2 - 18, 128, 5); c.stroke();
+      rr(c, dx, y + 34, w / 2 - 18, 112, 5); c.fill();
+      c.strokeStyle = '#6d4a22'; c.lineWidth = 2.4; rr(c, dx, y + 34, w / 2 - 18, 112, 5); c.stroke();
     });
     if (s.cabinetOpen) {
-      c.save(); c.globalCompositeOperation = 'lighter'; ell(c, x + w / 2, y + 100, 150, 86, 'rgba(255,190,100,.20)'); c.restore();
+      c.save(); c.globalCompositeOperation = 'lighter'; ell(c, x + w / 2, y + 92, 132, 76, 'rgba(255,190,100,.20)'); c.restore();
       // the four counted jars, moths visible, brass key gone/taken
-      [3, 1, 4, 2].forEach(function (m, i) { jar(c, x + 26 + i * 50, y + 66, 1.06, m, false, i * 13 + 2); });
+      [3, 1, 4, 2].forEach(function (m, i) { jar(c, x + 22 + i * 44, y + 60, 0.94, m, false, i * 13 + 2); });
       // doors swung open
-      poly(c, [[x + 14, y + 36], [x - 34, y + 58], [x - 34, y + 188], [x + 14, y + 164]], 'rgba(110,155,150,.28)');
-      poly(c, [[x + w - 14, y + 36], [x + w + 34, y + 58], [x + w + 34, y + 188], [x + w - 14, y + 164]], 'rgba(110,155,150,.28)');
+      poly(c, [[x + 12, y + 34], [x - 30, y + 54], [x - 30, y + 168], [x + 12, y + 146]], 'rgba(110,155,150,.28)');
+      poly(c, [[x + w - 12, y + 34], [x + w + 30, y + 54], [x + w + 30, y + 168], [x + w - 12, y + 146]], 'rgba(110,155,150,.28)');
     } else {
       // murk shapes behind glass + glare
-      for (var i = 0; i < 4; i++) jar(c, x + 26 + i * 50, y + 66, 1.06, 0, false, i * 5);
-      poly(c, [[x + 30, y + 164], [x + 90, y + 36], [x + 130, y + 36], [x + 70, y + 164]], 'rgba(200,230,225,.13)');
-      poly(c, [[x + 140, y + 164], [x + 185, y + 36], [x + 205, y + 36], [x + 160, y + 164]], 'rgba(200,230,225,.08)');
+      for (var i = 0; i < 4; i++) jar(c, x + 22 + i * 44, y + 60, 0.94, 0, false, i * 5);
+      poly(c, [[x + 26, y + 146], [x + 80, y + 34], [x + 114, y + 34], [x + 60, y + 146]], 'rgba(200,230,225,.13)');
+      poly(c, [[x + 122, y + 146], [x + 162, y + 34], [x + 180, y + 34], [x + 140, y + 146]], 'rgba(200,230,225,.08)');
       c.strokeStyle = 'rgba(10,8,5,.55)'; c.lineWidth = 3;
-      [0.25, 0.5, 0.75].forEach(function (f) { c.beginPath(); c.moveTo(x + 14 + (w - 28) * f, y + 36); c.lineTo(x + 14 + (w - 28) * f, y + 164); c.stroke(); });
+      [0.25, 0.5, 0.75].forEach(function (f) { c.beginPath(); c.moveTo(x + 12 + (w - 24) * f, y + 34); c.lineTo(x + 12 + (w - 24) * f, y + 146); c.stroke(); });
     }
     // three brass dials + commit lever
     s.dials.forEach(function (d, i) {
-      var cx = x + 44 + i * 56, cy = y + 198;
-      ell(c, cx, cy, 28, 28, '#1c1208'); ell(c, cx, cy, 24, 24, grad(c, cx - 20, cy - 20, cx + 20, cy + 20, [[0, '#e3c078'], [0.55, '#a87f36'], [1, '#6d5220']]));
-      for (var k = 0; k < 10; k++) { var a = k / 10 * Math.PI * 2 - Math.PI / 2; ell(c, cx + Math.cos(a) * 16.5, cy + Math.sin(a) * 16.5, 1.7, 1.7, 'rgba(40,26,8,.8)'); }
-      txt(c, String(d), cx, cy + 1, 28, '#241708', 'center', 800);
-      txt(c, ['FOX', 'OWL', 'HERON'][i], cx, cy + 34, 12, 'rgba(217,184,120,.9)', 'center', 700, 2);
+      var cx = x + 40 + i * 50, cy = y + 178;
+      ell(c, cx, cy, 25, 25, '#1c1208'); ell(c, cx, cy, 21.5, 21.5, grad(c, cx - 20, cy - 20, cx + 20, cy + 20, [[0, '#e3c078'], [0.55, '#a87f36'], [1, '#6d5220']]));
+      for (var k = 0; k < 10; k++) { var a = k / 10 * Math.PI * 2 - Math.PI / 2; ell(c, cx + Math.cos(a) * 14.5, cy + Math.sin(a) * 14.5, 1.5, 1.5, 'rgba(40,26,8,.8)'); }
+      txt(c, String(d), cx, cy + 1, 25, '#241708', 'center', 800);
+      txt(c, ['FOX', 'OWL', 'HERON'][i], cx, cy + 31, 11, 'rgba(217,184,120,.9)', 'center', 700, 2);
     });
     // lever
-    var lx = x + w - 22, ly = y + 198;
+    var lx = x + w - 20, ly = y + 178;
     c.strokeStyle = '#8a6a34'; c.lineWidth = 6; c.lineCap = 'round';
     c.beginPath(); c.moveTo(lx, ly + 18); c.lineTo(lx + (s.cabinetOpen ? 14 : -4), ly - 22); c.stroke();
     ell(c, lx + (s.cabinetOpen ? 14 : -4), ly - 26, 9, 9, s.cabinetOpen ? '#7fae7a' : '#b8433a');
@@ -385,7 +385,8 @@
 
   // ---- apprentice with lantern -------------------------------------------
   function apprentice(c, s, t) {
-    var x = s.escaped ? 800 : s.stage >= 3 ? 560 : s.stage >= 2 ? 356 : 318, base = 612, bob = Math.sin(t * 1.6) * 2.2;
+    var pose = s.pose || (s.escaped ? 'door' : s.stage >= 3 ? 'owl' : s.stage >= 2 ? 'lever' : 'search');
+    var x = pose === 'door' ? 792 : pose === 'owl' ? 588 : pose === 'lever' ? 344 : 318, base = 612, bob = Math.sin(t * 1.6) * 2.2;
     c.save(); c.translate(x, base); c.scale(1.54, 1.54); c.translate(-x, -base);
     var reach = s.stage >= 4 ? 0.4 : 1; // arm raised searching early, lowered late
     poly(c, [[x - 26, base + 2], [x + 34, base + 2], [x + 210, base + 16], [x + 60, base + 20]], 'rgba(0,0,0,.42)'); // long lantern shadow
@@ -422,10 +423,14 @@
     c.strokeStyle = '#2c3d28'; c.lineWidth = 15; c.lineCap = 'round';
     c.beginPath(); c.moveTo(x + 14, base - 140 + bob); c.quadraticCurveTo(x + 38, base - 128 + bob, lx - 4, ly - 26); c.stroke();
     ell(c, lx - 4, ly - 26, 8, 8, '#b98f66');
-    var rx = x - 58 - reach * 26, ry = base - 108 - reach * 44 + Math.sin(t * 1.3) * 5;
+    // acting arm: hand lands ON the thing being worked — lever, owl, door key
+    var hand = { search: [x - 84, base - 152], lever: [x + 82, base - 128], owl: [x + 74, base - 172], door: [x + 66, base - 188] }[pose];
+    var rx = hand[0], ry = hand[1] + Math.sin(t * 1.3) * 2;
     c.strokeStyle = '#24331f'; c.lineWidth = 14;
-    c.beginPath(); c.moveTo(x - 14, base - 138 + bob); c.quadraticCurveTo(x - 48, base - 116 + bob, rx, ry); c.stroke();
+    c.beginPath(); c.moveTo(x - 14, base - 138 + bob);
+    c.quadraticCurveTo((x - 14 + rx) / 2, Math.min(base - 116 + bob, ry - 18), rx, ry); c.stroke();
     ell(c, rx, ry, 8.5, 8.5, '#b98f66');
+    if (pose === 'lever') { c.strokeStyle = 'rgba(255,214,140,.9)'; c.lineWidth = 3; c.beginPath(); c.arc(rx + 4, ry + 2, 15, -2.4, 0.9); c.stroke(); } // hand turning the dial
     if (s.items.includes('needle') && !s.found.owlTag) { // needle in searching hand
       c.strokeStyle = '#f5eed7'; c.lineWidth = 3; c.beginPath(); c.moveTo(rx, ry); c.lineTo(rx - 20, ry - 12); c.stroke();
     }
@@ -469,32 +474,70 @@
 
   // ---- ledger: discoveries recorded in-room, worked not stated ---------
   function ledger(c, s) {
-    var x = 298, y = 84, w = 162, h = 150;
+    // R11: notebook, not a panel — smaller, room art reads first; the
+    // bottom strip is the chain state: three lock pips, checked as locks
+    // fall, dots for clues found. No answers, only what you have worked out.
+    var x = 318, y = 84, w = 134, h = 142;
     c.save(); c.translate(x + w / 2, y + h / 2); c.rotate(-0.021); c.translate(-x - w / 2, -y - h / 2);
-    c.fillStyle = 'rgba(0,0,0,.5)'; rr(c, x + 6, y + 8, w, h, 6); c.fill();
+    c.fillStyle = 'rgba(0,0,0,.5)'; rr(c, x + 5, y + 7, w, h, 6); c.fill();
     c.fillStyle = '#3a2817'; rr(c, x, y, w, h, 6); c.fill();
     c.fillStyle = grad(c, x, y, x, y + h, [[0, '#d8c69c'], [0.6, '#bfa87c'], [1, '#9d865c']]);
-    rr(c, x + 7, y + 12, w - 14, h - 20, 4); c.fill();
-    ell(c, x + w / 2, y + 9, 10, 7, '#8a6a34'); // clip
-    txt(c, 'LEDGER', x + w / 2, y + 30, 17, '#4a3418', 'center', 800, 3);
-    c.strokeStyle = 'rgba(122,100,56,.5)'; c.lineWidth = 1.2;
-    [50, 74, 98, 122].forEach(function (ly) { c.beginPath(); c.moveTo(x + 14, y + ly); c.lineTo(x + w - 14, y + ly); c.stroke(); });
+    rr(c, x + 6, y + 11, w - 12, h - 18, 4); c.fill();
+    ell(c, x + w / 2, y + 8, 9, 6, '#8a6a34'); // clip
+    txt(c, 'LEDGER', x + w / 2, y + 25, 15, '#4a3418', 'center', 800, 3);
+    c.strokeStyle = 'rgba(122,100,56,.5)'; c.lineWidth = 1.1;
+    [40, 60, 80].forEach(function (ly) { c.beginPath(); c.moveTo(x + 12, y + ly); c.lineTo(x + w - 12, y + ly); c.stroke(); });
     function dotsRow(label, n, row, known) {
-      var ry = y + 62 + row * 24;
-      txt(c, label, x + 16, ry, 14, '#4a3418', 'left', 800, 1);
-      if (!known) { txt(c, '?', x + w - 24, ry, 17, '#8a3a2a', 'center', 800); return; }
-      for (var d = 0; d < n; d++) ell(c, x + 70 + d * 7.4, ry, 3.4, 3.4, '#1c1206');
+      var ry = y + 51 + row * 20;
+      txt(c, label, x + 13, ry, 12.5, '#4a3418', 'left', 800, 1);
+      if (!known) { txt(c, '?', x + w - 20, ry, 16, '#8a3a2a', 'center', 800); return; }
+      for (var d = 0; d < n; d++) ell(c, x + 62 + d * 6.6, ry, 3.1, 3.1, '#1c1206');
     }
-    poly(c, [[x + 7, y + 12], [x + w - 7, y + 12], [x + w - 7, y + 58], [x + 7, y + 92]], 'rgba(70,90,88,.20)'); // fogged top, legible below
     dotsRow('FOX', 4, 0, s.found.foxTag);
     dotsRow('OWL', 2, 1, s.found.owlTag);
     dotsRow('HERON', 9, 2, s.found.heronTag);
     if (s.found.jar1) {
-      txt(c, 'JARS', x + 16, y + 135, 14, '#4a3418', 'left', 800, 1);
+      txt(c, 'JARS', x + 13, y + 105, 12.5, '#4a3418', 'left', 800, 1);
       [3, 1, 4, 2].forEach(function (m, j) {
-        for (var d = 0; d < m; d++) ell(c, x + 72 + j * 21 + (d % 2) * 7, y + 130 + Math.floor(d / 2) * 8, 2.8, 2.8, '#5a6b3a');
+        for (var d = 0; d < m; d++) ell(c, x + 64 + j * 17 + (d % 2) * 6, y + 101 + Math.floor(d / 2) * 7, 2.5, 2.5, '#5a6b3a');
       });
-    } else txt(c, 'JARS  ?', x + 16, y + 135, 14, 'rgba(74,52,24,.7)', 'left', 800, 1);
+    } else txt(c, 'JARS  ?', x + 13, y + 105, 12.5, 'rgba(74,52,24,.7)', 'left', 800, 1);
+    // chain strip: lock 1 dials -> lock 2 keypad -> lock 3 door
+    var locks = [s.cabinetOpen, s.hatchOpen, s.escaped];
+    var started = [s.found.foxTag || s.found.heronTag, s.found.jar1, s.items.includes('doorKey')];
+    c.strokeStyle = 'rgba(74,52,24,.65)'; c.lineWidth = 2.4;
+    c.beginPath(); c.moveTo(x + 34, y + h - 15); c.lineTo(x + w - 34, y + h - 15); c.stroke();
+    locks.forEach(function (open, i) {
+      var px = x + 34 + i * (w - 68) / 2, py = y + h - 15;
+      ell(c, px, py, 12, 12, open ? '#2e5a2a' : started[i] ? '#8a6a34' : '#4a3a22');
+      c.strokeStyle = open ? '#8fd07e' : '#d8c69c'; c.lineWidth = 2;
+      c.beginPath(); c.arc(px, py, 12, 0, 7); c.stroke();
+      txt(c, open ? '\u2713' : String(i + 1), px, py + 1, 14, '#f6e7c2', 'center', 800);
+    });
+    c.restore();
+  }
+  function hintTag(c, s, ui, t) {
+    // Gated hint, shown not given: a sealed tag hanging by the ledger.
+    // It only opens after a real stall — the tag says so, in-world.
+    var x = 318, y = 234, w = 100, h = 40;
+    c.strokeStyle = 'rgba(201,162,90,.7)'; c.lineWidth = 1.6;
+    c.beginPath(); c.moveTo(x + w / 2, y - 14); c.lineTo(x + w / 2, y); c.stroke();
+    ell(c, x + w / 2, y - 15, 3.4, 3.4, '#c9a24a');
+    c.save(); c.translate(x + w / 2, y + h / 2); c.rotate(0.03); c.translate(-x - w / 2, -y - h / 2);
+    c.fillStyle = ui.hint ? 'rgba(20,46,32,.96)' : 'rgba(22,16,10,.94)'; rr(c, x, y, w, h, 7); c.fill();
+    c.strokeStyle = ui.hint ? '#8fd07e' : '#a87f36'; c.lineWidth = 1.8; rr(c, x, y, w, h, 7); c.stroke();
+    if (ui.hint) {
+      txt(c, 'HINT READY', x + w / 2, y + 14, 13.5, '#d8f2cf', 'center', 800, 1);
+      txt(c, 'press H', x + w / 2, y + 30, 11, '#bfe6b8', 'center', 700, 1);
+    } else {
+      // little padlock glyph: shackle + body, no emoji
+      c.strokeStyle = '#e3c078'; c.lineWidth = 2.2;
+      c.beginPath(); c.arc(x + 17, y + 17, 5, Math.PI, 0); c.stroke();
+      c.fillStyle = '#c9a24a'; rr(c, x + 10, y + 17, 14, 11, 2); c.fill();
+      ell(c, x + 17, y + 22, 2, 2, '#241708');
+      txt(c, 'HINT SEALED', x + 27, y + 14, 11.5, '#f0dfba', 'left', 800, 0.5);
+      txt(c, 'opens if stuck', x + 28, y + 30, 10.5, 'rgba(240,223,186,.75)', 'left', 400, 0);
+    }
     c.restore();
   }
   function itemIcon(c, id, x, y) {
@@ -541,11 +584,7 @@
     c.fillStyle = 'rgba(8,14,15,.72)'; rr(c, 26, 96, 132, 28, 8); c.fill();
     c.strokeStyle = 'rgba(150,190,185,.5)'; c.lineWidth = 1.2; rr(c, 26, 96, 132, 28, 8); c.stroke();
     txt(c, 'DAWN IN ' + dawnTxt, 92, 111, 13, '#ffd9a0', 'center', 800, 1);
-    if (ui.hint) { // hint appears only after a real stall, never as a countdown
-      c.fillStyle = 'rgba(20,40,34,.92)'; rr(c, 166, 96, 150, 28, 8); c.fill();
-      c.strokeStyle = '#8fd07e'; c.lineWidth = 1.4; rr(c, 166, 96, 150, 28, 8); c.stroke();
-      txt(c, 'HINT READY (H)', 241, 111, 13, '#d8f2cf', 'center', 800, 1);
-    }
+    // hint state lives on the sealed tag by the ledger (hintTag), not HUD chrome
     // priced dilemma card (in-world tag, bottom-left) — decision + loss
     var card = dilemmaCard(s);
     if (card) {
@@ -585,7 +624,7 @@
       txt(c, b[1], b[2] + 17, 617, 7.5, 'rgba(225,215,190,.85)', 'center', 700);
     });
     var ribbon = null;
-    if (s.hatchOpen && !s.escaped) ribbon = (s.eyesClosed.fox && s.eyesClosed.owl && s.eyesClosed.deer) ? '2 OF 3 OPEN — UNWATCHED' : '2 OF 3 OPEN — COLD STORE';
+    if (s.hatchOpen && !s.escaped) ribbon = (s.eyesClosed.fox && s.eyesClosed.owl && s.eyesClosed.deer) ? '2 OF 3 OPEN — UNWATCHED' : s.items.includes('doorKey') ? '2 OF 3 OPEN — TURN THE WATCHERS' : '2 OF 3 OPEN — COLD STORE';
     else if (s.cabinetOpen && !s.escaped) ribbon = '1 OF 3 OPEN — CABINET';
     if (ribbon && !s.flooded) {
       c.fillStyle = 'rgba(10,20,14,.94)'; rr(c, 362, 56, 308, 34, 9); c.fill();
@@ -609,9 +648,9 @@
       : ['UNDERSTAND FIRST — FREE', 'RUSH IT — \u22121 JAR'];
   }
   function banner(c, big, small) {
-    c.fillStyle = 'rgba(6,10,11,.72)'; c.fillRect(0, 250, W, 128);
-    txt(c, big, 512, 296, 42, '#f0dfba', 'center', 800, 3);
-    txt(c, small, 512, 338, 16.5, '#e8e2d2', 'center', 400);
+    c.fillStyle = 'rgba(6,10,11,.66)'; rr(c, 262, 96, 500, 74, 12); c.fill(); c.strokeStyle = 'rgba(201,162,90,.6)'; c.lineWidth = 1.6; rr(c, 262, 96, 500, 74, 12); c.stroke();
+    txt(c, big, 512, 122, 31, '#f0dfba', 'center', 800, 2);
+    txt(c, small, 512, 152, 13.5, '#e8e2d2', 'center', 400);
   }
   function vignette(c) {
     var g = c.createRadialGradient(512, 320, 270, 512, 320, 700);
@@ -619,7 +658,7 @@
     c.fillStyle = g; c.fillRect(0, 0, W, H);
   }
   function draw(c, s, ui, t) {
-    room(c, t); portrait(c, t); ledger(c, s); shelves(c, s); deer(c, s, t); fox(c, s, t); cabinet(c, s, t);
+    room(c, t); portrait(c, t); ledger(c, s); hintTag(c, s, ui, t); shelves(c, s); deer(c, s, t); fox(c, s, t); cabinet(c, s, t);
     owl(c, s, t); heron(c, s, t); bench(c, s, t); hatch(c, s, t); door(c, s, t);
     apprentice(c, s, t);
     c.fillStyle = grad(c, 0, 0, 0, H, [[0, 'rgba(6,22,24,.26)'], [0.45, 'rgba(6,22,24,.05)'], [1, 'rgba(4,10,12,.30)']]);
@@ -635,18 +674,19 @@
     { id: 'owl', x: 644, y: 282, w: 116, h: 150, label: 'turn the owl', eyes: 'owl', when: function (s) { return s.items.includes('doorKey'); } },
     { id: 'heronTag', x: 758, y: 296, w: 130, h: 196, label: 'read the heron tag' },
     { id: 'deer', x: 430, y: 26, w: 170, h: 190, label: 'turn the deer', eyes: 'deer', when: function (s) { return s.items.includes('doorKey'); } },
-    { id: 'dial0', x: 426, y: 410, w: 52, h: 58, label: 'turn dial 1', dial: 0 },
-    { id: 'dial1', x: 486, y: 410, w: 52, h: 58, label: 'turn dial 2', dial: 1 },
-    { id: 'dial2', x: 546, y: 410, w: 52, h: 58, label: 'turn dial 3', dial: 2 },
-    { id: 'cabinetTry', x: 578, y: 398, w: 52, h: 76, label: 'pull the cabinet lever' },
-    { id: 'jars', x: 414, y: 272, w: 196, h: 132, label: 'look at the jars' },
+    { id: 'dial0', x: 440, y: 404, w: 48, h: 54, label: 'turn dial 1', dial: 0 },
+    { id: 'dial1', x: 490, y: 404, w: 48, h: 54, label: 'turn dial 2', dial: 1 },
+    { id: 'dial2', x: 540, y: 404, w: 48, h: 54, label: 'turn dial 3', dial: 2 },
+    { id: 'cabinetTry', x: 584, y: 396, w: 44, h: 72, label: 'pull the cabinet lever' },
+    { id: 'jars', x: 436, y: 282, w: 174, h: 118, label: 'look at the jars' },
     { id: 'hatch', x: 402, y: 492, w: 268, h: 112, label: 'the cold-store hatch' },
     { id: 'keypad', x: 646, y: 432, w: 72, h: 122, label: 'hatch keypad' },
     { id: 'door', x: 878, y: 106, w: 132, h: 410, label: 'the only door' },
     { id: 'window', x: 190, y: 90, w: 132, h: 210, label: 'the moon window' },
     { id: 'shelves', x: 636, y: 104, w: 232, h: 160, label: 'shelf jars' },
-    { id: 'ledger', x: 330, y: 104, w: 104, h: 132, label: 'read the ledger' },
+    { id: 'ledger', x: 322, y: 90, w: 126, h: 128, label: 'read the ledger' },
     { id: 'portrait', x: 20, y: 122, w: 92, h: 148, label: 'Corvane portrait' },
+    { id: 'hintTag', x: 330, y: 214, w: 104, h: 56, label: 'the sealed hint' },
     { id: 'apprentice', x: 250, y: 380, w: 180, h: 240, label: 'you, and the lantern' },
   ];
   root.GlassEyeScene = { draw: draw, HOTSPOTS: HOTSPOTS, W: W, H: H };

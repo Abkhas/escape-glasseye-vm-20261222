@@ -23,6 +23,7 @@
       cracked: 0,             // jars cracked = specimens lost (the loss)
       eyesClosed: { fox: false, owl: false, deer: false },
       wrongCodes: 0, startedAt: 0, lastProgressAt: 0, hintShown: false,
+      pose: 'search',
       log: 'Master Corvane locked you in with his specimens. He counts them at dawn.',
     };
   }
@@ -42,6 +43,7 @@
   function act(s, action, arg, now) {
     if (s.escaped || s.flooded) return s;
     s.steps++;
+    s.pose = { dial: 'lever', cabinetTry: 'lever', jars: 'lever', pin: 'owl', coldStore: 'owl', eyes: 'owl', door: 'door' }[action] || s.pose;
     switch (action) {
       case 'bench': // search workbench -> bone needle (clue 1)
         if (!has(s, 'needle')) { gain(s, 'needle'); gain(s, 'awl'); clue(s, 'bench'); s.log = 'Under the tools: a bone needle, still threaded — and a steel awl.'; progress(s, now); }
@@ -147,15 +149,17 @@
     if (n >= 2) seq.push('owlSeam');
     seq.forEach(function (a) { act(s, a, null, 0); });
     // shot 2: cabinet OPEN, jars counted — lock 1 state
-    if (n >= 2) { s.dials = CABINET_CODE.slice(); act(s, 'cabinetTry', null, 0); act(s, 'jars', null, 0); }
-    // shot 3: hatch OPEN, door key taken, every mount TURNED — lock 2 state
+    if (n >= 2) { s.dials = CABINET_CODE.slice(); act(s, 'cabinetTry', null, 0); act(s, 'jars', null, 0); s.pose = 'lever'; s.log = 'Hand on the dial: cabinet open, moths counted into the ledger.'; }
+    // shot 3: hatch OPEN, door key taken, fox+deer TURNED, owl still
+    // watching — apprentice mid-act, hand on the owl. Progression, not crop.
     if (n >= 3) {
       HATCH_CODE.forEach(function (d) { act(s, 'pin', d, 0); });
       act(s, 'coldStore', null, 0);
-      ['fox', 'owl', 'deer'].forEach(function (k) { act(s, 'eyes', k, 0); });
+      ['fox', 'deer'].forEach(function (k) { act(s, 'eyes', k, 0); });
+      s.pose = 'owl'; s.log = 'Two turned. The owl still watches — hands on it, gently.';
     }
     // shot 4: dawn escape — lock 3 state
-    if (n >= 4) act(s, 'door', null, 0);
+    if (n >= 4) { act(s, 'eyes', 'owl', 0); act(s, 'door', null, 0); }
     return s;
   }
   var api = { newGame: newGame, act: act, hint: hint, hintDue: hintDue, grade: grade, ending: ending, preset: preset,
